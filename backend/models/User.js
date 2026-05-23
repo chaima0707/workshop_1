@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-
+ 
 const userSchema = new mongoose.Schema(
   {
     fullName: {
@@ -20,24 +20,19 @@ const userSchema = new mongoose.Schema(
       minlength: 8,
     },
     weight: {
-      type: Number,
-      required: true,
+      type: Number, // optional — not required for nutritionists/admins
     },
     age: {
-      type: Number,
-      required: true,
+      type: Number, // optional — not required for nutritionists/admins
     },
     height: {
-      type: Number,
-      required: true,
+      type: Number, // optional — not required for nutritionists/admins
     },
     role: {
       type: String,
       enum: ["user", "admin", "nutritionist"],
       default: "user",
     },
-
-    
     healthStatus: {
       type: String,
       default: "",
@@ -47,11 +42,11 @@ const userSchema = new mongoose.Schema(
       enum: ["lose_weight", "gain_weight", "maintain_weight", "build_muscle", "improve_fitness", "eat_healthier", ""],
       default: "",
     },
-
   },
   {
     timestamps: true,
   }
 );
-
+ 
 module.exports = mongoose.model("User", userSchema);
+ 

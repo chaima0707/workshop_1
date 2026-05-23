@@ -8,12 +8,6 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="../styles/style.css">
     <style>
-        .analyzer-hero {
-            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-            color: white;
-            padding: 80px 0;
-            text-align: center;
-        }
         .upload-zone {
             border: 3px dashed var(--primary);
             border-radius: var(--border-radius);
@@ -23,45 +17,94 @@
             transition: var(--transition);
             cursor: pointer;
             margin: 30px 0;
+            position: relative;
         }
         .upload-zone:hover, .upload-zone.dragover {
             background: var(--primary);
             color: white;
             border-color: white;
         }
-        .upload-zone i {
+        .upload-zone i.main-icon {
             font-size: 4rem;
             margin-bottom: 20px;
             color: var(--primary);
+            display: block;
         }
-        .upload-zone:hover i {
-            color: white;
+        .upload-zone:hover i.main-icon,
+        .upload-zone.dragover i.main-icon { color: white; }
+
+        #imagePreview {
+            max-width: 100%;
+            max-height: 280px;
+            border-radius: 12px;
+            margin: 0 auto 20px;
+            display: none;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
         }
+
+        #analyzingState {
+            text-align: center;
+            padding: 50px 20px;
+            display: none;
+        }
+        .spinner-ring {
+            width: 64px; height: 64px;
+            border: 5px solid #e9ecef;
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 20px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        #errorState {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+            color: #c62828;
+        }
+        #errorState i { font-size: 3rem; margin-bottom: 12px; display: block; }
+
         .analysis-result {
             background: white;
             border-radius: var(--border-radius);
             padding: 30px;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
             margin-top: 30px;
+            display: none;
         }
         .food-item {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            padding: 15px 0;
+            align-items: flex-start;
+            padding: 14px 0;
             border-bottom: 1px solid #eee;
         }
-        .food-item:last-child {
-            border-bottom: none;
-        }
+        .food-item:last-child { border-bottom: none; }
         .food-name {
             font-weight: bold;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
+            text-transform: capitalize;
+        }
+        .confidence-badge {
+            font-size: 0.72rem;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        .portion-label {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 3px;
         }
         .food-calories {
-            font-size: 1.2rem;
+            font-size: 1.15rem;
             font-weight: bold;
             color: var(--primary);
+            white-space: nowrap;
         }
         .total-calories {
             background: var(--primary);
@@ -78,168 +121,140 @@
         }
         .nutrition-breakdown {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 16px;
             margin-top: 20px;
         }
         .nutrition-item {
             text-align: center;
-            padding: 15px;
+            padding: 14px 10px;
             background: #f8f9fa;
             border-radius: 8px;
         }
         .nutrition-item .value {
-            font-size: 1.5rem;
+            font-size: 1.4rem;
             font-weight: bold;
             color: var(--primary);
         }
         .nutrition-item .label {
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             color: #666;
-            margin-top: 5px;
+            margin-top: 4px;
         }
-        .meal-history {
-            margin-top: 50px;
-        }
-        .meal-card {
-            background: white;
-            border-radius: var(--border-radius);
-            padding: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
-            transition: var(--transition);
-        }
-        .meal-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-        }
-        .meal-image {
-            width: 80px;
-            height: 80px;
-            border-radius: 8px;
-            background: #f8f9fa;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 20px;
-        }
-        .meal-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            border-radius: 8px;
-        }
+
         .camera-btn {
             background: var(--primary);
             color: white;
             border: none;
-            padding: 15px 30px;
+            padding: 13px 28px;
             border-radius: var(--border-radius);
             font-weight: bold;
             cursor: pointer;
             transition: var(--transition);
         }
-        .camera-btn:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
-        }
-        .tips-section {
-            background: #f8f9fa;
-            padding: 50px 0;
-            margin: 50px 0;
-        }
-        .tips-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 30px;
-        }
-        .tip-card {
-            background: white;
-            padding: 25px;
-            border-radius: var(--border-radius);
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            text-align: center;
-        }
-        .tip-card i {
-            font-size: 2.5rem;
-            color: var(--primary);
-            margin-bottom: 15px;
-        }
+        .camera-btn:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
         .progress-circle {
-            width: 120px;
-            height: 120px;
+            width: 120px; height: 120px;
             border-radius: 50%;
-            background: conic-gradient(var(--primary) 75%, #e9ecef 0%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 20px;
-            position: relative;
+            background: conic-gradient(var(--primary) 0%, #e9ecef 0%);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; position: relative;
+            transition: background 0.6s ease;
         }
         .progress-circle::before {
-            content: '';
-            width: 90px;
-            height: 90px;
-            background: white;
-            border-radius: 50%;
-            position: absolute;
+            content: ''; width: 90px; height: 90px;
+            background: white; border-radius: 50%; position: absolute;
         }
         .progress-text {
-            position: relative;
-            z-index: 1;
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: var(--primary);
+            position: relative; z-index: 1;
+            font-size: 1.4rem; font-weight: bold; color: var(--primary);
         }
+
+        .meal-history { margin-top: 50px; }
+        .meal-card {
+            background: white; border-radius: var(--border-radius);
+            padding: 18px; box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            margin-bottom: 16px; transition: var(--transition);
+        }
+        .meal-card:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.13); }
+
+        .tips-section { background: #f8f9fa; padding: 50px 0; margin: 50px 0; }
+        .tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 24px; }
+        .tip-card {
+            background: white; padding: 24px; border-radius: var(--border-radius);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08); text-align: center;
+        }
+        .tip-card i { font-size: 2.2rem; color: var(--primary); margin-bottom: 12px; display: block; }
+
+        #savedToast {
+            position: fixed; bottom: 30px; right: 30px;
+            background: #2e7d32; color: white;
+            padding: 12px 24px; border-radius: 30px;
+            font-weight: bold; font-size: 0.95rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            opacity: 0; transform: translateY(20px);
+            transition: all 0.3s ease; pointer-events: none;
+            z-index: 9999;
+        }
+        #savedToast.show { opacity: 1; transform: translateY(0); }
+
         @media (max-width: 768px) {
-            .upload-zone {
-                padding: 40px 20px;
-            }
-            .upload-zone i {
-                font-size: 3rem;
-            }
-            .nutrition-breakdown {
-                grid-template-columns: repeat(2, 1fr);
-            }
+            .upload-zone { padding: 40px 20px; }
+            .upload-zone i.main-icon { font-size: 3rem; }
+            .nutrition-breakdown { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
 <body>
-     <nav class="navbar-enhanced">
+
+    <nav class="navbar-enhanced">
         <div class="nav-container">
             <a href="/" class="logo-modern">
-                <i class="bi bi-heart-pulse-fill"></i> NutriAI
+                <i class="bi bi-heart-pulse-fill"></i> Viora
             </a>
             <ul class="auth-links">
                 <li><a href="HomePage.html" class="btn-modern-outline">Back to Home</a></li>
-                <li><a href="UserDashboard.html" class="btn-modern-outline"> Back to Dashboard</a></li>
+                <li><a href="UserDashboard.html" class="btn-modern-outline">Back to Dashboard</a></li>
             </ul>
         </div>
     </nav>
-    <!-- Hero Section -->
-    
 
     <div class="container my-5">
-        <!-- Upload Section -->
         <div class="row justify-content-center">
             <div class="col-lg-8">
+
                 <div class="upload-zone" id="uploadZone">
-                    <i class="bi bi-camera-fill"></i>
-                    <h3>Take a Photo or Upload Image</h3>
-                    <p>Click here or drag and drop your meal photo</p>
-                    <input type="file" id="mealImage" accept="image/*" style="display: none;">
-                    <button class="camera-btn mt-3" onclick="openCamera()">
-                        <i class="bi bi-camera"></i> Open Camera
+                    <i class="bi bi-camera-fill main-icon" id="uploadIcon"></i>
+                    <img id="imagePreview" src="" alt="Meal preview">
+                    <h3 id="uploadTitle">Take a Photo or Upload Image</h3>
+                    <p id="uploadSubtitle" class="mb-3">Click here or drag and drop your meal photo</p>
+                    <input type="file" id="mealImage" accept="image/*" style="display:none;">
+                    <button class="camera-btn" id="uploadBtn" onclick="event.stopPropagation(); document.getElementById('mealImage').click();">
+                        <i class="bi bi-upload"></i> Choose Image
                     </button>
                 </div>
 
-                <!-- Analysis Result (Hidden initially) -->
-                <div class="analysis-result" id="analysisResult" style="display: none;">
-                    <h4 class="text-center mb-4"><i class="bi bi-graph-up"></i> Analysis Results</h4>
+                <div id="analyzingState">
+                    <div class="spinner-ring"></div>
+                    <h4>Analyzing your meal...</h4>
+                    <p class="text-muted">YOLOv8 is detecting food items</p>
+                </div>
 
-                    <div class="food-items" id="foodItems">
-                        <!-- Food items will be populated here -->
-                    </div>
+                <div id="errorState">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <h5 id="errorMessage">Something went wrong. Please try again.</h5>
+                    <button class="btn btn-outline-danger mt-3" onclick="resetAnalyzer()">
+                        <i class="bi bi-arrow-repeat"></i> Try Again
+                    </button>
+                </div>
+
+                <div class="analysis-result" id="analysisResult">
+                    <h4 class="text-center mb-4">
+                        <i class="bi bi-graph-up"></i> Analysis Results
+                    </h4>
+
+                    <div id="foodItems"></div>
 
                     <div class="total-calories">
                         <span class="number" id="totalCalories">0</span>
@@ -266,49 +281,43 @@
                     </div>
 
                     <div class="text-center mt-4">
-                        <button class="btn btn-primary me-2" onclick="saveMeal()">
+                        <button class="btn btn-primary me-2" id="saveBtn" onclick="saveMeal()">
                             <i class="bi bi-plus-circle"></i> Add to Today's Meals
                         </button>
-                        <button class="btn btn-outline-primary" onclick="analyzeAgain()">
+                        <button class="btn btn-outline-primary" onclick="resetAnalyzer()">
                             <i class="bi bi-arrow-repeat"></i> Analyze Another Meal
                         </button>
                     </div>
                 </div>
+
             </div>
         </div>
 
-        <!-- Daily Progress -->
         <div class="row justify-content-center mt-5">
-            <div class="col-lg-6">
-                <div class="text-center">
-                    <h3>Today's Progress</h3>
-                    <div class="progress-circle">
-                        <div class="progress-text" id="dailyProgress">0%</div>
+            <div class="col-lg-6 text-center">
+                <h3>Today's Progress</h3>
+                <div class="progress-circle" id="progressCircle">
+                    <div class="progress-text" id="dailyProgress">0%</div>
+                </div>
+                <p class="text-muted">of your daily calorie goal</p>
+                <div class="row text-center mt-3">
+                    <div class="col-6">
+                        <div class="fw-bold fs-4" id="consumedCalories">0</div>
+                        <small class="text-muted">Consumed</small>
                     </div>
-                    <p class="text-muted">of your daily calorie goal</p>
-                    <div class="row text-center mt-3">
-                        <div class="col-6">
-                            <div class="fw-bold fs-4" id="consumedCalories">0</div>
-                            <small class="text-muted">Consumed</small>
-                        </div>
-                        <div class="col-6">
-                            <div class="fw-bold fs-4" id="remainingCalories">2000</div>
-                            <small class="text-muted">Remaining</small>
-                        </div>
+                    <div class="col-6">
+                        <div class="fw-bold fs-4" id="remainingCalories">2000</div>
+                        <small class="text-muted">Remaining</small>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Meal History -->
         <div class="meal-history">
             <h3 class="text-center mb-4">Today's Meals</h3>
-            <div class="row" id="mealHistory">
-                <!-- Meal history will be populated here -->
-            </div>
+            <div class="row" id="mealHistory"></div>
         </div>
 
-        <!-- Tips Section -->
         <section class="tips-section">
             <div class="container">
                 <h3 class="text-center mb-4">AI Analyzer Tips</h3>
@@ -338,7 +347,8 @@
         </section>
     </div>
 
-    <!-- Footer -->
+    <div id="savedToast"><i class="bi bi-check-circle-fill me-2"></i> Meal saved!</div>
+
     <footer class="footer-modern">
         <div class="container">
             <div class="row g-4">
@@ -384,205 +394,194 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Sample meal data for demonstration
-        const sampleMeals = [
-            {
-                name: "Grilled Chicken Breast",
-                calories: 165,
-                protein: 31,
-                carbs: 0,
-                fat: 3.6,
-                fiber: 0
-            },
-            {
-                name: "Brown Rice",
-                calories: 216,
-                protein: 5,
-                carbs: 44,
-                fat: 1.8,
-                fiber: 3.5
-            },
-            {
-                name: "Broccoli",
-                calories: 55,
-                protein: 3.7,
-                carbs: 11.2,
-                fat: 0.6,
-                fiber: 5.1
-            }
-        ];
+
+        const API_URL = "http://localhost:5000/api/analyze";
 
         let dailyCalories = 0;
-        const dailyGoal = 2000;
-        let mealHistory = [];
+        const dailyGoal   = 2000;
+        let lastResult    = null;
 
-        // Upload zone functionality
-        const uploadZone = document.getElementById('uploadZone');
-        const fileInput = document.getElementById('mealImage');
-        const analysisResult = document.getElementById('analysisResult');
+        const uploadZone     = document.getElementById("uploadZone");
+        const fileInput      = document.getElementById("mealImage");
+        const imagePreview   = document.getElementById("imagePreview");
+        const analyzingState = document.getElementById("analyzingState");
+        const errorState     = document.getElementById("errorState");
+        const analysisResult = document.getElementById("analysisResult");
 
-        uploadZone.addEventListener('click', () => fileInput.click());
-        uploadZone.addEventListener('dragover', (e) => {
+        uploadZone.addEventListener("click", () => fileInput.click());
+
+        uploadZone.addEventListener("dragover", (e) => {
             e.preventDefault();
-            uploadZone.classList.add('dragover');
+            uploadZone.classList.add("dragover");
         });
-        uploadZone.addEventListener('dragleave', () => {
-            uploadZone.classList.remove('dragover');
+        uploadZone.addEventListener("dragleave", () => {
+            uploadZone.classList.remove("dragover");
         });
-        uploadZone.addEventListener('drop', (e) => {
+        uploadZone.addEventListener("drop", (e) => {
             e.preventDefault();
-            uploadZone.classList.remove('dragover');
-            const files = e.dataTransfer.files;
-            if (files.length > 0) {
-                handleFile(files[0]);
-            }
+            uploadZone.classList.remove("dragover");
+            if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
         });
 
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) {
-                handleFile(e.target.files[0]);
-            }
+        fileInput.addEventListener("change", (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
         });
 
         function handleFile(file) {
-            if (file.type.startsWith('image/')) {
-                // Simulate AI analysis
-                analyzeMeal();
-            } else {
-                alert('Please select an image file.');
+            if (!file.type.startsWith("image/")) {
+                showError("Please select an image file (JPG, PNG, WebP).");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = "block";
+                document.getElementById("uploadIcon").style.display = "none";
+                document.getElementById("uploadTitle").textContent  = "Image selected!";
+                document.getElementById("uploadSubtitle").textContent = file.name;
+            };
+            reader.readAsDataURL(file);
+
+            sendToAPI(file);
+        }
+
+        async function sendToAPI(file) {
+            uploadZone.style.display     = "none";
+            analyzingState.style.display = "block";
+            errorState.style.display     = "none";
+            analysisResult.style.display = "none";
+
+            const formData = new FormData();
+            formData.append("image", file);
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    body: formData,
+                });
+
+                const data = await response.json();
+                analyzingState.style.display = "none";
+
+                if (!response.ok || data.error) {
+                    showError(data.error || "Analysis failed. Please try again.");
+                    return;
+                }
+
+                lastResult = data;
+                displayResults(data);
+
+            } catch (err) {
+                analyzingState.style.display = "none";
+                showError("Cannot connect to server. Make sure the server is running on port 5000.");
+                console.error(err);
             }
         }
 
-        function openCamera() {
-            // In a real implementation, this would access device camera
-            alert('Camera functionality would be implemented here. For now, click the upload zone to select an image.');
-            fileInput.click();
-        }
+        function displayResults(data) {
+            analysisResult.style.display = "block";
 
-        function analyzeMeal() {
-            // Show loading state
-            uploadZone.innerHTML = `
-                <i class="bi bi-arrow-repeat spinning"></i>
-                <h3>Analyzing...</h3>
-                <p>AI is processing your meal photo</p>
-            `;
+            const foodItemsEl = document.getElementById("foodItems");
+            foodItemsEl.innerHTML = "";
 
-            // Simulate API call delay
-            setTimeout(() => {
-                displayAnalysisResults();
-            }, 2000);
-        }
-
-        function displayAnalysisResults() {
-            uploadZone.style.display = 'none';
-            analysisResult.style.display = 'block';
-
-            // Clear previous results
-            document.getElementById('foodItems').innerHTML = '';
-
-            let totalCalories = 0;
-            let totalProtein = 0;
-            let totalCarbs = 0;
-            let totalFat = 0;
-            let totalFiber = 0;
-
-            // Add food items
-            sampleMeals.forEach(meal => {
-                const foodItem = document.createElement('div');
-                foodItem.className = 'food-item';
-                foodItem.innerHTML = `
-                    <span class="food-name">${meal.name}</span>
-                    <span class="food-calories">${meal.calories} cal</span>
+            data.items.forEach((item) => {
+                const div = document.createElement("div");
+                div.className = "food-item";
+                div.innerHTML = `
+                    <div>
+                        <span class="food-name">${item.name}</span>
+                        <span class="confidence-badge">${item.confidence}%</span>
+                        <div class="portion-label">~${item.portion_g}g portion</div>
+                    </div>
+                    <span class="food-calories">${item.calories} kcal</span>
                 `;
-                document.getElementById('foodItems').appendChild(foodItem);
-
-                totalCalories += meal.calories;
-                totalProtein += meal.protein;
-                totalCarbs += meal.carbs;
-                totalFat += meal.fat;
-                totalFiber += meal.fiber;
+                foodItemsEl.appendChild(div);
             });
 
-            // Update totals
-            document.getElementById('totalCalories').textContent = totalCalories;
-            document.getElementById('protein').textContent = totalProtein.toFixed(1) + 'g';
-            document.getElementById('carbs').textContent = totalCarbs.toFixed(1) + 'g';
-            document.getElementById('fat').textContent = totalFat.toFixed(1) + 'g';
-            document.getElementById('fiber').textContent = totalFiber.toFixed(1) + 'g';
+            const t = data.total;
+            document.getElementById("totalCalories").textContent = t.calories;
+            document.getElementById("protein").textContent = t.protein + "g";
+            document.getElementById("carbs").textContent   = t.carbs   + "g";
+            document.getElementById("fat").textContent     = t.fat     + "g";
+            document.getElementById("fiber").textContent   = t.fiber   + "g";
 
-            // Update daily progress
-            updateDailyProgress(totalCalories);
+            const saveBtn = document.getElementById("saveBtn");
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = '<i class="bi bi-plus-circle"></i> Add to Today\'s Meals';
         }
 
-        function updateDailyProgress(newCalories) {
-            dailyCalories += newCalories;
-            const percentage = Math.min((dailyCalories / dailyGoal) * 100, 100);
-
-            document.getElementById('dailyProgress').textContent = Math.round(percentage) + '%';
-            document.getElementById('consumedCalories').textContent = dailyCalories;
-            document.getElementById('remainingCalories').textContent = Math.max(dailyGoal - dailyCalories, 0);
-
-            // Update progress circle
-            const progressCircle = document.querySelector('.progress-circle');
-            progressCircle.style.background = `conic-gradient(var(--primary) ${percentage}%, #e9ecef 0%)`;
+        function showError(message) {
+            errorState.style.display = "block";
+            document.getElementById("errorMessage").textContent = message;
         }
 
         function saveMeal() {
-            // Add to meal history
-            const mealCard = document.createElement('div');
-            mealCard.className = 'col-md-6 col-lg-4';
+            if (!lastResult) return;
+
+            const cal = lastResult.total.calories;
+            updateDailyProgress(cal);
+
+            const names = lastResult.items.map(i => i.name).join(", ");
+            const mealCard = document.createElement("div");
+            mealCard.className = "col-md-6 col-lg-4";
             mealCard.innerHTML = `
                 <div class="meal-card">
-                    <div class="d-flex align-items-center">
-                        <div class="meal-image">
-                            <i class="bi bi-image text-muted fs-1"></i>
-                        </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <div style="font-size:2.2rem">🍽️</div>
                         <div class="flex-grow-1">
-                            <h6 class="mb-1">Recent Meal</h6>
-                            <p class="mb-1 text-primary fw-bold">${document.getElementById('totalCalories').textContent} calories</p>
+                            <h6 class="mb-1" style="text-transform:capitalize">${names}</h6>
+                            <p class="mb-1 text-primary fw-bold">${cal} kcal</p>
                             <small class="text-muted">${new Date().toLocaleTimeString()}</small>
                         </div>
                     </div>
                 </div>
             `;
-            document.getElementById('mealHistory').appendChild(mealCard);
+            document.getElementById("mealHistory").appendChild(mealCard);
 
-            alert('Meal added to your daily log!');
+            const saveBtn = document.getElementById("saveBtn");
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="bi bi-check-circle-fill"></i> Saved';
+
+            const toast = document.getElementById("savedToast");
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 2500);
         }
 
-        function analyzeAgain() {
-            analysisResult.style.display = 'none';
-            uploadZone.style.display = 'block';
-            uploadZone.innerHTML = `
-                <i class="bi bi-camera-fill"></i>
-                <h3>Take a Photo or Upload Image</h3>
-                <p>Click here or drag and drop your meal photo</p>
-                <input type="file" id="mealImage" accept="image/*" style="display: none;">
-                <button class="camera-btn mt-3" onclick="openCamera()">
-                    <i class="bi bi-camera"></i> Open Camera
-                </button>
-            `;
+        function updateDailyProgress(newCalories) {
+            dailyCalories += newCalories;
+            const pct = Math.min((dailyCalories / dailyGoal) * 100, 100);
 
-            // Reattach event listeners
-            document.getElementById('mealImage').addEventListener('change', (e) => {
-                if (e.target.files.length > 0) {
-                    handleFile(e.target.files[0]);
-                }
-            });
+            document.getElementById("dailyProgress").textContent     = Math.round(pct) + "%";
+            document.getElementById("consumedCalories").textContent  = dailyCalories;
+            document.getElementById("remainingCalories").textContent = Math.max(dailyGoal - dailyCalories, 0);
+            document.getElementById("progressCircle").style.background =
+                `conic-gradient(var(--primary) ${pct}%, #e9ecef 0%)`;
         }
 
-        // Add spinning animation
-        const style = document.createElement('style');
-        style.textContent = `
-            .spinning {
-                animation: spin 1s linear infinite;
-            }
-            @keyframes spin {
-                from { transform: rotate(0deg); }
-                to { transform: rotate(360deg); }
-            }
-        `;
-        document.head.appendChild(style);
+        function resetAnalyzer() {
+            lastResult       = null;
+            fileInput.value  = "";
+
+            imagePreview.style.display  = "none";
+            imagePreview.src            = "";
+            document.getElementById("uploadIcon").style.display     = "";
+            document.getElementById("uploadTitle").textContent      = "Take a Photo or Upload Image";
+            document.getElementById("uploadSubtitle").textContent   = "Click here or drag and drop your meal photo";
+
+            uploadZone.style.display     = "block";
+            analyzingState.style.display = "none";
+            errorState.style.display     = "none";
+            analysisResult.style.display = "none";
+            // JavaScript — send image to backend
+
+
+        }
+        if (!response.ok || data.error) {
+    showError(JSON.stringify(data)); // ← بدّلي مؤقتاً
+    return;
+}
+
     </script>
 </body>
 </html>

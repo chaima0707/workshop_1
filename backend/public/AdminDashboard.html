@@ -4,414 +4,877 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="../styles/style.css">
-  <title>NutriAI Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <title>Viora — Admin Dashboard</title>
   <style>
-    .admin-dashboard { padding: 20px; background-color: var(--bg-light); min-height: 100vh; }
-    .dashboard-header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: white; padding: 30px; border-radius: var(--border-radius);
-      margin-bottom: 30px; text-align: center;
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #f8f9fb;
+      --surface:   #ffffff;
+      --surface2:  #f1f3f7;
+      --border:    rgba(0,0,0,.08);
+      --green:     #2d7a4a;
+      --green-dim: #d1ead9;
+      --blue:      #2563eb;
+      --amber:     #d97706;
+      --rose:      #dc2626;
+      --text:      #111827;
+      --muted:     #6b7280;
+      --radius:    14px;
     }
-    .dashboard-card {
-      background: white; border-radius: var(--border-radius);
-      padding: 25px; margin-bottom: 20px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: var(--transition);
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
     }
-    .dashboard-card:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.15); }
-    .card-icon { font-size: 2.5rem; margin-bottom: 10px; color: var(--primary); }
-    .stat-number { font-size: 2rem; font-weight: bold; color: var(--primary); }
-    .btn-admin {
-      background: var(--primary); color: white; border: none;
-      padding: 8px 18px; border-radius: 8px; transition: var(--transition); cursor: pointer;
-    }
-    .btn-admin:hover { background: var(--primary-dark); color: white; }
+
+    /* ── SIDEBAR ── */
     .sidebar {
-      background: white; border-radius: var(--border-radius);
-      padding: 20px; margin-bottom: 20px; position: sticky; top: 20px;
-    }
-    .sidebar ul { list-style: none; padding: 0; }
-    .sidebar li { margin-bottom: 8px; }
-    .sidebar a {
-      color: var(--text-dark); text-decoration: none;
-      display: block; padding: 10px; border-radius: 8px; transition: var(--transition);
-    }
-    .sidebar a:hover { background: var(--primary); color: white; }
-
-    /* TOAST */
-    #adminToast {
-      display: none; position: fixed; top: 20px; right: 20px;
-      z-index: 9999; color: white; padding: 13px 20px;
-      border-radius: 10px; font-size: 14px;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.2); max-width: 320px;
+      width: 240px; flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      padding: 28px 0;
+      position: sticky; top: 0; height: 100vh;
+      overflow-y: auto;
     }
 
-    /* USER / NUTRITIONIST CARDS */
-    .person-card {
-      border: 1px solid #e8e8e8; border-radius: 10px;
-      padding: 14px 18px; margin-bottom: 10px;
-      display: flex; align-items: center; gap: 14px;
-      transition: box-shadow 0.2s;
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px; font-weight: 800;
+      color: var(--green);
+      padding: 0 24px 28px;
+      display: flex; align-items: center; gap: 9px;
+      border-bottom: 1px solid var(--border);
+      text-decoration: none;
     }
-    .person-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-    .person-avatar {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: var(--primary); color: white;
+
+    .nav-section { padding: 20px 14px 8px; }
+    .nav-label {
+      font-size: 10px; font-weight: 600; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--muted);
+      padding: 0 10px; margin-bottom: 6px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      color: var(--muted); font-size: 14px; font-weight: 500;
+      text-decoration: none; cursor: pointer;
+      transition: background .2s, color .2s;
+      border: none; background: none; width: 100%; text-align: left;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: rgba(45,122,74,.1);
+      color: var(--green);
+    }
+    .nav-item i { font-size: 16px; width: 20px; text-align: center; }
+
+    .sidebar-footer {
+      margin-top: auto; padding: 20px 14px 0;
+      border-top: 1px solid var(--border);
+    }
+    .logout-btn {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      color: var(--rose); font-size: 14px; font-weight: 500;
+      text-decoration: none; cursor: pointer;
+      transition: background .2s;
+      border: none; background: none; width: 100%;
+    }
+    .logout-btn:hover { background: rgba(248,113,113,.1); }
+
+    /* ── MAIN ── */
+    .main {
+      flex: 1; overflow-y: auto;
+      padding: 32px 36px;
+      min-width: 0;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 36px;
+    }
+    .topbar h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px; font-weight: 800;
+    }
+    .topbar small { display: block; font-size: 13px; color: var(--muted); margin-top: 3px; font-family: 'Outfit', sans-serif; font-weight: 400; }
+
+    .admin-badge {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      padding: 8px 16px; border-radius: 50px;
+      font-size: 13px; font-weight: 500;
+    }
+    .admin-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(45,122,74,.5);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; } 50% { opacity: .4; }
+    }
+
+    /* ── STAT CARDS ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      position: relative; overflow: hidden;
+      animation: fadeUp .5s ease both;
+    }
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    }
+    .stat-card.green::before  { background: linear-gradient(90deg, var(--green), transparent); }
+    .stat-card.blue::before   { background: linear-gradient(90deg, var(--blue), transparent); }
+    .stat-card.amber::before  { background: linear-gradient(90deg, var(--amber), transparent); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .stat-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .stat-icon {
+      width: 40px; height: 40px; border-radius: 10px;
       display: flex; align-items: center; justify-content: center;
-      font-weight: 700; font-size: 16px; flex-shrink: 0;
+      font-size: 18px;
     }
-    .person-info { flex: 1; }
-    .person-info strong { font-size: 15px; display: block; }
-    .person-info small { color: #888; font-size: 12px; }
-    .person-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .stat-icon.green { background: rgba(45,122,74,.1);  color: var(--green); }
+    .stat-icon.blue  { background: rgba(37,99,235,.1);  color: var(--blue); }
+    .stat-icon.amber { background: rgba(217,119,6,.1);  color: var(--amber); }
 
-    /* BLOG CARD */
-    .blog-admin-card {
-      border: 1px solid #e8e8e8; border-radius: 10px;
-      padding: 16px; margin-bottom: 12px;
+    .stat-label { font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+
+    .stat-number {
+      font-family: 'Syne', sans-serif;
+      font-size: 40px; font-weight: 800;
+      line-height: 1;
+      margin-bottom: 16px;
     }
-    .blog-admin-card h5 { font-size: 15px; margin-bottom: 4px; }
-    .blog-admin-card p  { font-size: 13px; color: #666; margin-bottom: 8px; }
+    .stat-number.green { color: var(--green); }
+    .stat-number.blue  { color: var(--blue); }
+    .stat-number.amber { color: var(--amber); }
 
-    /* STORY CARD */
-    .story-card {
-      border: 1px solid #e8e8e8; border-radius: 10px;
-      padding: 14px; margin-bottom: 10px;
+    /* ── DONUT CHART ── */
+    .donut-wrap {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .donut-svg { width: 70px; height: 70px; flex-shrink: 0; }
+    .donut-legend { font-size: 12px; }
+    .donut-legend span { display: block; color: var(--muted); margin-bottom: 4px; }
+    .donut-legend strong { font-size: 18px; }
+
+    /* ── SECTION ── */
+    .section { margin-bottom: 28px; }
+
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .section-head h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px; font-weight: 700;
+      display: flex; align-items: center; gap: 9px;
+    }
+    .section-head h2 i { font-size: 16px; color: var(--green); }
+
+    /* ── TABLE / CARD LIST ── */
+    .glass-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
     }
 
-    /* MODAL */
+    .person-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+    .person-row:last-child { border-bottom: none; }
+    .person-row:hover { background: rgba(255,255,255,.03); }
+
+    .avatar-circle {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; flex-shrink: 0;
+    }
+    .avatar-circle.green { background: rgba(74,222,128,.15); color: var(--green); border: 1.5px solid var(--green-dim); }
+    .avatar-circle.blue  { background: rgba(96,165,250,.15); color: var(--blue);  border: 1.5px solid #2563eb; }
+
+    .person-meta { flex: 1; min-width: 0; }
+    .person-meta strong { font-size: 14px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .person-meta small { font-size: 12px; color: var(--muted); }
+
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 50px;
+      font-size: 11px; font-weight: 600; white-space: nowrap;
+    }
+    .tag.green  { background: rgba(45,122,74,.1);   color: var(--green); }
+    .tag.amber  { background: rgba(217,119,6,.1);   color: var(--amber); }
+    .tag.rose   { background: rgba(220,38,38,.1);   color: var(--rose); }
+    .tag.blue   { background: rgba(37,99,235,.1);   color: var(--blue); }
+    .tag.muted  { background: rgba(107,114,128,.1); color: var(--muted); }
+
+    /* booking row */
+    .booking-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+    .booking-row:last-child { border-bottom: none; }
+    .booking-row:hover { background: rgba(255,255,255,.03); }
+    .booking-meta { flex: 1; min-width: 0; }
+    .booking-meta strong { font-size: 14px; display: block; }
+    .booking-meta small { font-size: 12px; color: var(--muted); }
+
+    /* blog row */
+    .blog-row {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+    .blog-row:last-child { border-bottom: none; }
+    .blog-row:hover { background: rgba(255,255,255,.03); }
+    .blog-row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .blog-row h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .blog-row p  { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* story row */
+    .story-row {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+    .story-row:last-child { border-bottom: none; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 8px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 12px; font-weight: 600;
+      border: none; cursor: pointer; transition: opacity .2s, transform .15s;
+    }
+    .btn:hover { opacity: .85; transform: translateY(-1px); }
+    .btn:active { transform: scale(.97); }
+    .btn-green  { background: rgba(45,122,74,.1);  color: var(--green); }
+    .btn-rose   { background: rgba(220,38,38,.1);  color: var(--rose); }
+    .btn-blue   { background: rgba(37,99,235,.1);  color: var(--blue); }
+    .btn-amber  { background: rgba(217,119,6,.1);  color: var(--amber); }
+    .btn-solid  { background: var(--green); color: #fff; font-weight: 700; }
+    .btn-solid:hover { opacity: 1; background: #235e38; }
+
+    /* filter pills */
+    .filter-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .pill {
+      padding: 5px 14px; border-radius: 50px;
+      font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface2); color: var(--muted);
+      cursor: pointer; transition: all .2s;
+    }
+    .pill:hover, .pill.active { background: var(--green); color: #fff; border-color: var(--green); }
+
+    /* ── MODAL ── */
     .modal-overlay {
-      display: none; position: fixed;
-      top:0; left:0; right:0; bottom:0;
-      background: rgba(0,0,0,0.5);
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.7); backdrop-filter: blur(8px);
       z-index: 1000; align-items: center; justify-content: center;
-      backdrop-filter: blur(3px);
     }
     .modal-overlay.active { display: flex; }
     .modal-box {
-      background: white; border-radius: 14px;
-      padding: 28px; width: 90%; max-width: 480px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px; width: 90%; max-width: 460px;
       position: relative;
+      animation: popIn .25s ease;
     }
-    .modal-box h4 { margin-bottom: 18px; color: var(--primary); }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(.94); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .modal-box h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px; font-weight: 700;
+      margin-bottom: 22px; color: var(--green);
+    }
     .modal-close {
-      position: absolute; top: 14px; right: 14px;
-      background: #f0f0f0; border: none; border-radius: 50%;
-      width: 30px; height: 30px; cursor: pointer; font-size: 16px;
+      position: absolute; top: 16px; right: 16px;
+      background: rgba(255,255,255,.06); border: none;
+      border-radius: 50%; width: 30px; height: 30px;
+      cursor: pointer; color: var(--muted); font-size: 16px;
+      transition: background .2s;
     }
-    .form-label-sm { font-size: 12px; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: 0.04em; }
+    .modal-close:hover { background: rgba(248,113,113,.2); color: var(--rose); }
 
-    .empty-state { text-align: center; padding: 28px; color: #bbb; font-size: 14px; }
-    .empty-state i { font-size: 36px; display: block; margin-bottom: 8px; }
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block; font-size: 11px; font-weight: 600;
+      letter-spacing: .07em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 6px;
+    }
+    .form-control {
+      width: 100%; background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px;
+      color: var(--text); font-family: 'Outfit', sans-serif;
+      font-size: 14px; outline: none;
+      transition: border-color .2s;
+    }
+    .form-control:focus { border-color: var(--green); }
+    textarea.form-control { resize: vertical; min-height: 90px; }
+
+    /* ── TOAST ── */
+    #toast {
+      display: none; position: fixed; bottom: 28px; right: 28px;
+      z-index: 9999; padding: 14px 22px; border-radius: 12px;
+      font-size: 14px; font-weight: 500; color: #fff;
+      box-shadow: 0 8px 32px rgba(0,0,0,.4);
+      animation: slideIn .3s ease;
+      max-width: 300px;
+    }
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    /* ── EMPTY ── */
+    .empty {
+      text-align: center; padding: 40px 20px;
+      color: var(--muted); font-size: 13px;
+    }
+    .empty i { font-size: 36px; display: block; margin-bottom: 10px; opacity: .3; }
+
+    /* ── CONTENT SECTIONS ── */
+    .content-section { display: none; }
+    .content-section.active { display: block; }
+
+    /* ── PROGRESS BAR ── */
+    .prog-bar-wrap { margin-top: 8px; }
+    .prog-fill {
+      height: 100%; border-radius: 2px;
+      transition: width 1s ease;
+    }
+    .prog-fill.green { background: var(--green); }
+    .prog-fill.blue  { background: var(--blue); }
+    .prog-fill.amber { background: var(--amber); }
+    .prog-bar { height: 4px; border-radius: 2px; background: rgba(0,0,0,.07); overflow: hidden; }
+
+    @media (max-width: 900px) {
+      .sidebar { width: 64px; }
+      .sidebar .logo span, .nav-item span, .nav-label, .sidebar-footer .logout-btn span { display: none; }
+      .main { padding: 20px; }
+      .stats-row { grid-template-columns: 1fr; }
+    }
+    .badge-approved {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+  background: #edf7f1;
+  color: #235e38;
+  border: 1px solid #b6dfc5;
+}
+
+.badge-pending {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+  background: #fff8e1;
+  color: #856404;
+  border: 1px solid #ffd97d;
+  /* =========================
+   STORY ACTION BUTTONS
+========================= */
+
+.story-actions{
+  display:flex;
+  gap:10px;
+  margin-top:15px;
+}
+
+/* APPROVE BUTTON */
+.btn-approve{
+  background:#22c55e;
+  color:white;
+  border:none;
+  padding:10px 18px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:600;
+  transition:0.3s;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.btn-approve:hover{
+  background:#16a34a;
+  transform:translateY(-2px);
+}
+
+/* DELETE BUTTON */
+.btn-reject{
+  background:#ef4444;
+  color:white;
+  border:none;
+  padding:10px 18px;
+  border-radius:10px;
+  cursor:pointer;
+  font-weight:600;
+  transition:0.3s;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.btn-reject:hover{
+  background:#dc2626;
+  transform:translateY(-2px);
+}
+}
   </style>
 </head>
 <body>
 
-<div id="adminToast"></div>
+<div id="toast"></div>
 
-<!-- NAV -->
-<nav class="navbar-enhanced">
-  <div class="nav-container">
-    <a href="/" class="logo-modern">
-      <i class="bi bi-heart-pulse-fill"></i> NutriAI
+<!-- ════ SIDEBAR ════ -->
+<aside class="sidebar">
+  <a href="/" class="logo">
+    <i class="bi bi-heart-pulse-fill"></i>
+    <span>viora</span>
+  </a>
+
+  <div class="nav-section">
+    <div class="nav-label">Menu</div>
+    <button class="nav-item active" onclick="showSection('overview')">
+      <i class="bi bi-grid-1x2"></i><span>Overview</span>
+    </button>
+    <button class="nav-item" onclick="showSection('users')">
+      <i class="bi bi-people"></i><span>Users</span>
+    </button>
+    <button class="nav-item" onclick="showSection('nutritionists')">
+      <i class="bi bi-person-badge"></i><span>Nutritionists</span>
+    </button>
+    <button class="nav-item" onclick="showSection('bookings')">
+      <i class="bi bi-calendar-check"></i><span>Bookings</span>
+    </button>
+    <button class="nav-item" onclick="showSection('blogs')">
+      <i class="bi bi-newspaper"></i><span>Blogs</span>
+    </button>
+    <button class="nav-item" onclick="showSection('stories')">
+      <i class="bi bi-chat-quote"></i><span>Stories</span>
+    </button>
+  </div>
+
+  <div class="sidebar-footer">
+    <a href="login.html" class="logout-btn" onclick="localStorage.clear()">
+      <i class="bi bi-box-arrow-right"></i><span>Logout</span>
     </a>
-    <ul class="auth-links">
-      <li>
-        <a href="login.html" class="btn-modern" onclick="localStorage.clear()">
-          <i class="bi bi-box-arrow-right"></i> Logout
-        </a>
-      </li>
-    </ul>
   </div>
-</nav>
+</aside>
 
-<div class="admin-dashboard">
-<div class="container-fluid">
+<!-- ════ MAIN ════ -->
+<main class="main">
 
-  <div class="dashboard-header">
-    <h1><i class="bi bi-speedometer2 me-2"></i>Administrator Dashboard</h1>
-    <p id="adminWelcome">Manage users, nutritionists, content and bookings</p>
-  </div>
-
-  <div class="row">
-
-    <!-- SIDEBAR -->
-    <div class="col-md-3">
-      <div class="sidebar">
-        <h5 class="mb-3">Quick Actions</h5>
-        <ul>
-          <li><a href="#stats"><i class="bi bi-bar-chart me-2"></i>Overview</a></li>
-          <li><a href="#users"><i class="bi bi-people me-2"></i>Users</a></li>
-          <li><a href="#nutritionists"><i class="bi bi-person-badge me-2"></i>Nutritionists</a></li>
-          <li><a href="#bookings"><i class="bi bi-calendar-check me-2"></i>Bookings</a></li>
-          <li><a href="#blogs"><i class="bi bi-newspaper me-2"></i>Blogs</a></li>
-          <li><a href="#stories"><i class="bi bi-chat-quote me-2"></i>Success Stories</a></li>
-        </ul>
-      </div>
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div>
+      <h1>Dashboard</h1>
+      <small id="adminWelcome">Loading…</small>
     </div>
-
-    <!-- MAIN -->
-    <div class="col-md-9">
-
-      <!-- STATS -->
-      <div id="stats" class="row mb-4">
-        <div class="col-md-4">
-          <div class="dashboard-card text-center">
-            <i class="bi bi-people card-icon"></i>
-            <div class="stat-number" id="statUsers">—</div>
-            <p>Total Users</p>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="dashboard-card text-center">
-            <i class="bi bi-person-badge card-icon"></i>
-            <div class="stat-number" id="statNutri">—</div>
-            <p>Nutritionists</p>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="dashboard-card text-center">
-            <i class="bi bi-calendar-check card-icon"></i>
-            <div class="stat-number" id="statBookings">—</div>
-            <p>Total Bookings</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- USERS -->
-      <div id="users" class="dashboard-card">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h3><i class="bi bi-people me-2 text-primary"></i>User Management</h3>
-        </div>
-        <div id="usersList">
-          <div class="empty-state"><i class="bi bi-hourglass-split"></i>Loading users...</div>
-        </div>
-      </div>
-
-      <!-- NUTRITIONISTS -->
-      <div id="nutritionists" class="dashboard-card">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h3><i class="bi bi-person-badge me-2 text-primary"></i>Nutritionist Management</h3>
-          <button class="btn-admin" onclick="openAddNutriModal()">
-            <i class="bi bi-plus-circle me-1"></i> Add Nutritionist
-          </button>
-        </div>
-        <div id="nutriList">
-          <div class="empty-state"><i class="bi bi-hourglass-split"></i>Loading nutritionists...</div>
-        </div>
-      </div>
-
-      <!-- BOOKINGS -->
-      <div id="bookings" class="dashboard-card">
-        <h3><i class="bi bi-calendar-check me-2 text-primary"></i>All Bookings</h3>
-        <div class="mb-3 d-flex gap-2 flex-wrap">
-          <button class="btn btn-sm btn-outline-secondary" onclick="filterAdminBookings('all')">All</button>
-          <button class="btn btn-sm btn-outline-warning"   onclick="filterAdminBookings('pending')">Pending</button>
-          <button class="btn btn-sm btn-outline-success"   onclick="filterAdminBookings('accepted')">Accepted</button>
-          <button class="btn btn-sm btn-outline-danger"    onclick="filterAdminBookings('rejected')">Rejected</button>
-        </div>
-        <div id="bookingsList">
-          <div class="empty-state"><i class="bi bi-hourglass-split"></i>Loading bookings...</div>
-        </div>
-      </div>
-
-      <!-- BLOGS -->
-      <div id="blogs" class="dashboard-card">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h3><i class="bi bi-newspaper me-2 text-primary"></i>Blog Management</h3>
-          <button class="btn-admin" onclick="openBlogModal()">
-            <i class="bi bi-plus-circle me-1"></i> New Blog Post
-          </button>
-        </div>
-        <div id="blogsList">
-          <div class="empty-state"><i class="bi bi-hourglass-split"></i>Loading blogs...</div>
-        </div>
-      </div>
-
-      <!-- SUCCESS STORIES -->
-      <div id="stories" class="dashboard-card">
-        <h3><i class="bi bi-chat-quote me-2 text-primary"></i>Success Stories (Pending Approval)</h3>
-        <div id="storiesList">
-          <div class="empty-state"><i class="bi bi-hourglass-split"></i>Loading stories...</div>
-        </div>
-      </div>
-
+    <div class="admin-badge">
+      <div class="admin-dot"></div>
+      <span>Admin</span>
     </div>
   </div>
-</div>
-</div>
 
-<!-- ===== MODAL: ADD NUTRITIONIST ===== -->
+  <!-- ══ OVERVIEW ══ -->
+  <div id="section-overview" class="content-section active">
+
+    <!-- STAT CARDS -->
+    <div class="stats-row">
+
+      <!-- Users -->
+      <div class="stat-card green" style="animation-delay:0ms">
+        <div class="stat-top">
+          <span class="stat-label">Total Users</span>
+          <div class="stat-icon green"><i class="bi bi-people-fill"></i></div>
+        </div>
+        <div class="stat-number green" id="statUsers">—</div>
+        <div class="prog-bar-wrap">
+          <div class="prog-bar"><div class="prog-fill green" id="progUsers" style="width:0%"></div></div>
+        </div>
+        <!-- donut -->
+        <div class="donut-wrap" style="margin-top:18px;">
+          <svg class="donut-svg" viewBox="0 0 42 42" id="donutUsers">
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="rgba(0,0,0,.06)" stroke-width="4"/>
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="#2d7a4a" stroke-width="4"
+              stroke-dasharray="0 100" stroke-linecap="round"
+              transform="rotate(-90 21 21)" id="donutArcUsers" style="transition:stroke-dasharray 1s ease"/>
+          </svg>
+          <div class="donut-legend">
+            <span>Registered</span>
+            <strong id="donutLabelUsers">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nutritionists -->
+      <div class="stat-card blue" style="animation-delay:100ms">
+        <div class="stat-top">
+          <span class="stat-label">Nutritionists</span>
+          <div class="stat-icon blue"><i class="bi bi-person-badge-fill"></i></div>
+        </div>
+        <div class="stat-number blue" id="statNutri">—</div>
+        <div class="prog-bar-wrap">
+          <div class="prog-bar"><div class="prog-fill blue" id="progNutri" style="width:0%"></div></div>
+        </div>
+        <div class="donut-wrap" style="margin-top:18px;">
+          <svg class="donut-svg" viewBox="0 0 42 42" id="donutNutri">
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="rgba(0,0,0,.06)" stroke-width="4"/>
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="#2563eb" stroke-width="4"
+              stroke-dasharray="0 100" stroke-linecap="round"
+              transform="rotate(-90 21 21)" id="donutArcNutri" style="transition:stroke-dasharray 1s ease"/>
+          </svg>
+          <div class="donut-legend">
+            <span>Active</span>
+            <strong id="donutLabelNutri">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bookings -->
+      <div class="stat-card amber" style="animation-delay:200ms">
+        <div class="stat-top">
+          <span class="stat-label">Total Bookings</span>
+          <div class="stat-icon amber"><i class="bi bi-calendar-check-fill"></i></div>
+        </div>
+        <div class="stat-number amber" id="statBookings">—</div>
+        <div class="prog-bar-wrap">
+          <div class="prog-bar"><div class="prog-fill amber" id="progBookings" style="width:0%"></div></div>
+        </div>
+        <div class="donut-wrap" style="margin-top:18px;">
+          <svg class="donut-svg" viewBox="0 0 42 42">
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="rgba(0,0,0,.06)" stroke-width="4"/>
+            <circle cx="21" cy="21" r="15.915" fill="none" stroke="#d97706" stroke-width="4"
+              stroke-dasharray="0 100" stroke-linecap="round"
+              transform="rotate(-90 21 21)" id="donutArcBookings" style="transition:stroke-dasharray 1s ease"/>
+          </svg>
+          <div class="donut-legend">
+            <span>Sessions</span>
+            <strong id="donutLabelBookings">—</strong>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /stats-row -->
+
+    <!-- Quick preview lists side by side -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+
+      <div class="section">
+        <div class="section-head">
+          <h2><i class="bi bi-people-fill"></i> Recent Users</h2>
+          <button class="btn btn-green" onclick="showSection('users')">View all <i class="bi bi-arrow-right"></i></button>
+        </div>
+        <div class="glass-card" id="overviewUsers">
+          <div class="empty"><i class="bi bi-hourglass-split"></i>Loading…</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <h2><i class="bi bi-person-badge-fill"></i> Nutritionists</h2>
+          <button class="btn btn-blue" onclick="showSection('nutritionists')">View all <i class="bi bi-arrow-right"></i></button>
+        </div>
+        <div class="glass-card" id="overviewNutri">
+          <div class="empty"><i class="bi bi-hourglass-split"></i>Loading…</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ USERS ══ -->
+  <div id="section-users" class="content-section">
+    <div class="section-head">
+      <h2><i class="bi bi-people-fill"></i> User Management</h2>
+    </div>
+    <div class="glass-card" id="usersList">
+      <div class="empty"><i class="bi bi-hourglass-split"></i>Loading…</div>
+    </div>
+  </div>
+
+  <!-- ══ NUTRITIONISTS ══ -->
+  <div id="section-nutritionists" class="content-section">
+    <div class="section-head">
+      <h2><i class="bi bi-person-badge-fill"></i> Nutritionist Management</h2>
+      <button class="btn btn-solid" onclick="openModal('addNutriModal')">
+        <i class="bi bi-plus-circle"></i> Add Nutritionist
+      </button>
+    </div>
+    <div class="glass-card" id="nutriList">
+      <div class="empty"><i class="bi bi-hourglass-split"></i>Loading…</div>
+    </div>
+  </div>
+
+  <!-- ══ BOOKINGS ══ -->
+  <div id="section-bookings" class="content-section">
+    <div class="section-head">
+      <h2><i class="bi bi-calendar-check-fill"></i> All Bookings</h2>
+    </div>
+    <div class="filter-pills">
+      <span class="pill active" onclick="filterBookings('all',this)">All</span>
+      <span class="pill" onclick="filterBookings('pending',this)">Pending</span>
+      <span class="pill" onclick="filterBookings('accepted',this)">Accepted</span>
+      <span class="pill" onclick="filterBookings('rejected',this)">Rejected</span>
+    </div>
+    <div class="glass-card" id="bookingsList">
+      <div class="empty"><i class="bi bi-hourglass-split"></i>Loading…</div>
+    </div>
+  </div>
+
+  <!-- ══ BLOGS ══ -->
+  <div id="section-blogs" class="content-section">
+    <div class="section-head">
+      <h2><i class="bi bi-newspaper"></i> Blog Management</h2>
+      <button class="btn btn-solid" onclick="openBlogModal()">
+        <i class="bi bi-plus-circle"></i> New Post
+      </button>
+    </div>
+    <div class="glass-card" id="blogsList">
+      <div class="empty"><i class="bi bi-hourglass-split"></i>Loading…</div>
+    </div>
+  </div>
+
+  <!-- ══ STORIES ══ -->
+  <div id="section-stories" class="content-section">
+    <div class="section-head">
+      <h2><i class="bi bi-chat-quote-fill"></i> Pending Stories</h2>
+    </div>
+    <div class="glass-card" id="storiesList">
+      <div class="empty"><i class="bi bi-hourglass-split"></i>Loading…</div>
+    </div>
+  </div>
+  
+
+</main>
+
+<!-- ════ MODAL: ADD NUTRITIONIST ════ -->
 <div class="modal-overlay" id="addNutriModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal('addNutriModal')">✕</button>
     <h4><i class="bi bi-person-plus me-2"></i>Add Nutritionist</h4>
-    <label class="form-label-sm">Full Name</label>
-    <input id="nutriName" class="form-control mb-2" placeholder="Dr. Sarah Johnson">
-    <label class="form-label-sm">Email</label>
-    <input id="nutriEmail" class="form-control mb-2" placeholder="sarah@nutriai.com">
-    <label class="form-label-sm">Password</label>
-    <input id="nutriPassword" type="password" class="form-control mb-3" placeholder="Min 8 characters">
-    <button class="btn-admin w-100" onclick="addNutritionist()">
-      <i class="bi bi-check-circle me-1"></i> Add Nutritionist
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input id="nutriName" class="form-control" placeholder="Dr. Sarah Johnson">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input id="nutriEmail" class="form-control" placeholder="sarah@viora.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input id="nutriPassword" type="password" class="form-control" placeholder="Min 8 characters">
+    </div>
+    <button class="btn btn-solid" style="width:100%; justify-content:center; padding:12px;" onclick="addNutritionist()">
+      <i class="bi bi-check-circle"></i> Add Nutritionist
     </button>
   </div>
 </div>
 
-<!-- ===== MODAL: ADD / EDIT BLOG ===== -->
+<!-- ════ MODAL: BLOG ════ -->
 <div class="modal-overlay" id="blogModal">
   <div class="modal-box">
     <button class="modal-close" onclick="closeModal('blogModal')">✕</button>
     <h4 id="blogModalTitle"><i class="bi bi-pencil me-2"></i>New Blog Post</h4>
     <input type="hidden" id="blogEditId">
-    <label class="form-label-sm">Title</label>
-    <input id="blogTitle" class="form-control mb-2" placeholder="Blog title">
-    <label class="form-label-sm">Summary</label>
-    <input id="blogSummary" class="form-control mb-2" placeholder="Short summary">
-    <label class="form-label-sm">Content</label>
-    <textarea id="blogContent" class="form-control mb-2" rows="4" placeholder="Full content..."></textarea>
-    <label class="form-label-sm">Category</label>
-    <input id="blogCategory" class="form-control mb-2" placeholder="e.g. Nutrition, Wellness">
-    <label class="form-label-sm">Image URL (optional)</label>
-    <input id="blogImage" class="form-control mb-3" placeholder="https://...">
-    <button class="btn-admin w-100" onclick="saveBlog()">
-      <i class="bi bi-save me-1"></i> Save Blog
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input id="blogTitle" class="form-control" placeholder="Blog title">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Summary</label>
+      <input id="blogSummary" class="form-control" placeholder="Short summary">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Content</label>
+      <textarea id="blogContent" class="form-control" placeholder="Full content…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <input id="blogCategory" class="form-control" placeholder="e.g. Nutrition, Wellness">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Image URL (optional)</label>
+      <input id="blogImage" class="form-control" placeholder="https://…">
+    </div>
+    <button class="btn btn-solid" style="width:100%; justify-content:center; padding:12px;" onclick="saveBlog()">
+      <i class="bi bi-save"></i> Save Blog
     </button>
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-
-// ==============================
-// GLOBAL
-// ==============================
+// ══ AUTH ══
 const adminUser = JSON.parse(localStorage.getItem("user"));
-if (!adminUser) window.location.href = "login.html";
+if (!adminUser) location.href = "login.html";
 else if (adminUser.role !== "admin") {
-  if (adminUser.role === "nutritionist") window.location.href = "NutritionistDashboard.html";
-  else window.location.href = "UserDashboard.html";
+  location.href = adminUser.role === "nutritionist" ? "NutritionistDashboard.html" : "UserDashboard.html";
 }
-document.getElementById("adminWelcome").textContent = `Welcome, ${adminUser.fullName}`;
+document.getElementById("adminWelcome").textContent = `Welcome back, ${adminUser.fullName}`;
 
-let allAdminBookings = [];
+let allBookings = [], allUsers = [], allNutri = [];
 
-// ==============================
-// TOAST
-// ==============================
+// ══ NAVIGATION ══
+function showSection(id) {
+  document.querySelectorAll(".content-section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+  document.getElementById("section-" + id).classList.add("active");
+  event?.currentTarget?.classList.add("active");
+  // find the button with this section
+  document.querySelectorAll(".nav-item").forEach(b => {
+    if (b.getAttribute("onclick")?.includes(`'${id}'`)) b.classList.add("active");
+  });
+}
+
+// ══ TOAST ══
 function showToast(msg, type = "success") {
-  const colors = { success: "#198754", danger: "#dc3545", info: "#0d6efd", warning: "#ffc107" };
-  const t = document.getElementById("adminToast");
+  const colors = { success:"#16a34a", danger:"#dc2626", info:"#2563eb", warning:"#d97706" };
+  const t = document.getElementById("toast");
   t.textContent = msg;
   t.style.background = colors[type] || colors.success;
   t.style.display = "block";
-  setTimeout(() => t.style.display = "none", 3000);
+  setTimeout(() => t.style.display = "none", 3200);
 }
 
-function getInitials(name) {
-  if (!name) return "?";
-  return name.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2);
+function initials(name = "") {
+  return name.split(" ").map(w => w[0]).join("").toUpperCase().slice(0,2) || "?";
 }
 
-// ==============================
-// MODAL HELPERS
-// ==============================
+// ══ MODAL ══
 function openModal(id)  { document.getElementById(id).classList.add("active"); }
 function closeModal(id) { document.getElementById(id).classList.remove("active"); }
 
-// ==============================
-// 1. LOAD USERS
-// ==============================
+// ══ DONUT ANIMATION ══
+function animateDonut(arcId, value, max) {
+  const pct = max ? Math.min((value / max) * 100, 100) : 0;
+  const arc = document.getElementById(arcId);
+  if (arc) {
+    setTimeout(() => { arc.setAttribute("stroke-dasharray", `${pct} ${100 - pct}`); }, 200);
+  }
+  return pct;
+}
+
+// ══ 1. USERS ══
 async function loadUsers() {
   try {
-    const res   = await fetch("http://localhost:5000/api/admin/users");
-    const users = await res.json();
+    const res = await fetch("http://localhost:5000/api/admin/users");
+    allUsers  = await res.json();
+    const n   = allUsers.length;
 
-    document.getElementById("statUsers").textContent = users.length;
+    document.getElementById("statUsers").textContent      = n;
+    document.getElementById("donutLabelUsers").textContent = n;
+    const pct = animateDonut("donutArcUsers", Math.min(n, 50), 50);
+    setTimeout(() => { document.getElementById("progUsers").style.width = pct + "%"; }, 200);
 
-    const container = document.getElementById("usersList");
-    container.innerHTML = "";
-
-    if (!users.length) {
-      container.innerHTML = `<div class="empty-state"><i class="bi bi-people"></i>No users found.</div>`;
-      return;
-    }
-
-    users.forEach(u => {
-      container.innerHTML += `
-        <div class="person-card">
-          <div class="person-avatar">${getInitials(u.fullName)}</div>
-          <div class="person-info">
-            <strong>${u.fullName}</strong>
-            <small>${u.email}</small><br>
-            <small class="text-muted">
-              Weight: ${u.weight || "—"} kg &nbsp;|&nbsp;
-              Age: ${u.age || "—"} &nbsp;|&nbsp;
-              Goal: ${formatGoal(u.goal)} &nbsp;|&nbsp;
-              Health: ${u.healthStatus || "—"}
-            </small>
-          </div>
-          <div class="person-actions">
-            <button class="btn btn-sm btn-outline-danger" onclick="deleteUser('${u._id}')">
-              <i class="bi bi-trash"></i> Delete
-            </button>
-          </div>
-        </div>
-      `;
-    });
-  } catch (err) {
-    document.getElementById("usersList").innerHTML =
-      `<div class="empty-state text-danger">❌ Failed to load users.</div>`;
+    // full list
+    renderUsers(allUsers, "usersList", true);
+    // overview preview (5)
+    renderUsers(allUsers.slice(0,5), "overviewUsers", false);
+  } catch {
+    document.getElementById("usersList").innerHTML = `<div class="empty"><i class="bi bi-wifi-off"></i>Failed to load users.</div>`;
   }
+}
+
+function renderUsers(list, containerId, showDelete) {
+  const c = document.getElementById(containerId);
+  if (!list.length) { c.innerHTML = `<div class="empty"><i class="bi bi-people"></i>No users found.</div>`; return; }
+  c.innerHTML = list.map(u => `
+    <div class="person-row">
+      <div class="avatar-circle green">${initials(u.fullName)}</div>
+      <div class="person-meta">
+        <strong>${u.fullName}</strong>
+        <small>${u.email} &nbsp;·&nbsp; ${u.weight ? u.weight+"kg" : "—"} &nbsp;·&nbsp; ${u.age ? u.age+"y" : "—"}</small>
+      </div>
+      <span class="tag green">User</span>
+      ${showDelete ? `<button class="btn btn-rose" onclick="deleteUser('${u._id}')"><i class="bi bi-trash"></i></button>` : ""}
+    </div>
+  `).join("");
 }
 
 async function deleteUser(id) {
   if (!confirm("Delete this user?")) return;
-  await fetch(`http://localhost:5000/api/admin/users/${id}`, { method: "DELETE" });
-  showToast("✅ User deleted");
+  await fetch(`http://localhost:5000/api/admin/users/${id}`, { method:"DELETE" });
+  showToast("User deleted");
   loadUsers();
 }
 
-// ==============================
-// 2. LOAD NUTRITIONISTS
-// ==============================
+// ══ 2. NUTRITIONISTS ══
 async function loadNutritionists() {
   try {
-    const res   = await fetch("http://localhost:5000/api/admin/nutritionists");
-    const nutri = await res.json();
+    const res = await fetch("http://localhost:5000/api/admin/nutritionists");
+    allNutri  = await res.json();
+    const n   = allNutri.length;
 
-    document.getElementById("statNutri").textContent = nutri.length;
+    document.getElementById("statNutri").textContent      = n;
+    document.getElementById("donutLabelNutri").textContent = n;
+    const pct = animateDonut("donutArcNutri", Math.min(n, 20), 20);
+    setTimeout(() => { document.getElementById("progNutri").style.width = pct + "%"; }, 200);
 
-    const container = document.getElementById("nutriList");
-    container.innerHTML = "";
-
-    if (!nutri.length) {
-      container.innerHTML = `<div class="empty-state"><i class="bi bi-person-badge"></i>No nutritionists yet.</div>`;
-      return;
-    }
-
-    nutri.forEach(n => {
-      container.innerHTML += `
-        <div class="person-card">
-          <div class="person-avatar" style="background:#1976d2;">${getInitials(n.fullName)}</div>
-          <div class="person-info">
-            <strong>${n.fullName}</strong>
-            <small>${n.email}</small>
-          </div>
-          <div class="person-actions">
-            <button class="btn btn-sm btn-outline-danger" onclick="deleteNutritionist('${n._id}')">
-              <i class="bi bi-trash"></i> Remove
-            </button>
-          </div>
-        </div>
-      `;
-    });
-  } catch (err) {
-    document.getElementById("nutriList").innerHTML =
-      `<div class="empty-state text-danger">❌ Failed to load nutritionists.</div>`;
+    renderNutri(allNutri, "nutriList", true);
+    renderNutri(allNutri.slice(0,5), "overviewNutri", false);
+  } catch {
+    document.getElementById("nutriList").innerHTML = `<div class="empty"><i class="bi bi-wifi-off"></i>Failed to load.</div>`;
   }
+}
+
+function renderNutri(list, containerId, showDelete) {
+  const c = document.getElementById(containerId);
+  if (!list.length) { c.innerHTML = `<div class="empty"><i class="bi bi-person-badge"></i>No nutritionists yet.</div>`; return; }
+  c.innerHTML = list.map(n => `
+    <div class="person-row">
+      <div class="avatar-circle blue">${initials(n.fullName)}</div>
+      <div class="person-meta">
+        <strong>${n.fullName}</strong>
+        <small>${n.email}</small>
+      </div>
+      <span class="tag blue">Nutritionist</span>
+      ${showDelete ? `<button class="btn btn-rose" onclick="deleteNutritionist('${n._id}')"><i class="bi bi-trash"></i></button>` : ""}
+    </div>
+  `).join("");
 }
 
 function openAddNutriModal() { openModal("addNutriModal"); }
@@ -420,309 +883,241 @@ async function addNutritionist() {
   const fullName = document.getElementById("nutriName").value.trim();
   const email    = document.getElementById("nutriEmail").value.trim();
   const password = document.getElementById("nutriPassword").value.trim();
-
-  if (!fullName || !email || !password) {
-    showToast("Please fill all fields", "danger"); return;
-  }
+  if (!fullName || !email || !password) { showToast("Fill all fields", "danger"); return; }
 
   const res = await fetch("http://localhost:5000/api/admin/nutritionists", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
+    method:"POST", headers:{"Content-Type":"application/json"},
     body: JSON.stringify({ fullName, email, password })
   });
-
   if (res.ok) {
     showToast("✅ Nutritionist added!");
     closeModal("addNutriModal");
-    document.getElementById("nutriName").value     = "";
-    document.getElementById("nutriEmail").value    = "";
-    document.getElementById("nutriPassword").value = "";
+    document.getElementById("nutriName").value = document.getElementById("nutriEmail").value = document.getElementById("nutriPassword").value = "";
     loadNutritionists();
   } else {
-    const data = await res.json();
-    showToast(data.message || "Failed", "danger");
+    const d = await res.json();
+    showToast(d.message || "Failed", "danger");
   }
 }
 
 async function deleteNutritionist(id) {
   if (!confirm("Remove this nutritionist?")) return;
-  await fetch(`http://localhost:5000/api/admin/nutritionists/${id}`, { method: "DELETE" });
-  showToast("✅ Nutritionist removed");
+  await fetch(`http://localhost:5000/api/admin/nutritionists/${id}`, { method:"DELETE" });
+  showToast("Nutritionist removed");
   loadNutritionists();
 }
 
-// ==============================
-// 3. BOOKINGS
-// ==============================
+// ══ 3. BOOKINGS ══
 async function loadAllBookings() {
   try {
-    const res  = await fetch("http://localhost:5000/api/admin/bookings");
-    allAdminBookings = await res.json();
-    document.getElementById("statBookings").textContent = allAdminBookings.length;
-    renderAdminBookings(allAdminBookings);
-  } catch (err) {
-    document.getElementById("bookingsList").innerHTML =
-      `<div class="empty-state text-danger">❌ Failed to load bookings.</div>`;
+    const res   = await fetch("http://localhost:5000/api/admin/bookings");
+    allBookings = await res.json();
+    const n     = allBookings.length;
+
+    document.getElementById("statBookings").textContent      = n;
+    document.getElementById("donutLabelBookings").textContent = n;
+    const pct = animateDonut("donutArcBookings", Math.min(n, 100), 100);
+    setTimeout(() => { document.getElementById("progBookings").style.width = pct + "%"; }, 200);
+
+    renderBookings(allBookings);
+  } catch {
+    document.getElementById("bookingsList").innerHTML = `<div class="empty"><i class="bi bi-wifi-off"></i>Failed to load.</div>`;
   }
 }
 
-function renderAdminBookings(list) {
-  const container = document.getElementById("bookingsList");
-  container.innerHTML = "";
-
-  if (!list.length) {
-    container.innerHTML = `<div class="empty-state"><i class="bi bi-calendar-x"></i>No bookings found.</div>`;
-    return;
-  }
-
-  list.forEach(b => {
-    const statusColor = b.status === "accepted" ? "success"
-                      : b.status === "rejected"  ? "danger" : "warning";
-
-    container.innerHTML += `
-      <div class="person-card" style="align-items:flex-start; flex-direction:column; gap:8px;">
-        <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
-          <div>
-            <strong>👤 ${b.userName}</strong>
-            <span class="badge bg-${statusColor} ms-2">${b.status || "pending"}</span>
-          </div>
-          <small class="text-muted">📅 ${b.date} ⏰ ${b.time}</small>
-        </div>
-        <small class="text-muted">Nutritionist ID: ${b.nutritionistId}</small>
-        ${b.zoomLink ? `<small>🔗 <a href="${b.zoomLink}" target="_blank">Zoom Link</a></small>` : ""}
-        <div class="d-flex gap-2 flex-wrap">
-          ${b.status === "pending" ? `
-            <button class="btn btn-sm btn-success" onclick="updateBookingStatus('${b._id}', 'accepted')">✅ Accept</button>
-            <button class="btn btn-sm btn-danger"  onclick="updateBookingStatus('${b._id}', 'rejected')">❌ Reject</button>
-          ` : `<span class="text-muted small">Status: ${b.status}</span>`}
-          <button class="btn btn-sm btn-outline-danger" onclick="deleteBooking('${b._id}')">🗑 Delete</button>
-        </div>
+function renderBookings(list) {
+  const c = document.getElementById("bookingsList");
+  if (!list.length) { c.innerHTML = `<div class="empty"><i class="bi bi-calendar-x"></i>No bookings found.</div>`; return; }
+  const tagClass = s => s === "accepted" ? "green" : s === "rejected" ? "rose" : "amber";
+  c.innerHTML = list.map(b => `
+    <div class="booking-row">
+      <div class="avatar-circle amber" style="background:rgba(217,119,6,.1);color:var(--amber);border-color:#92400e;">${initials(b.userName)}</div>
+      <div class="booking-meta">
+        <strong>${b.userName}</strong>
+        <small>📅 ${b.date} · ⏰ ${b.time}${b.zoomLink ? ` · <a href="${b.zoomLink}" target="_blank" style="color:var(--blue)">Zoom</a>` : ""}</small>
       </div>
-    `;
-  });
+      <span class="tag ${tagClass(b.status || "pending")}">${b.status || "pending"}</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        ${b.status === "pending" ? `
+          <button class="btn btn-green" onclick="updateBooking('${b._id}','accepted')"><i class="bi bi-check"></i></button>
+          <button class="btn btn-rose"  onclick="updateBooking('${b._id}','rejected')"><i class="bi bi-x"></i></button>
+        ` : ""}
+        <button class="btn btn-rose" onclick="deleteBooking('${b._id}')"><i class="bi bi-trash"></i></button>
+      </div>
+    </div>
+  `).join("");
 }
 
-function filterAdminBookings(status) {
-  if (status === "all") renderAdminBookings(allAdminBookings);
-  else renderAdminBookings(allAdminBookings.filter(b => (b.status || "pending") === status));
+function filterBookings(status, el) {
+  document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+  el.classList.add("active");
+  renderBookings(status === "all" ? allBookings : allBookings.filter(b => (b.status || "pending") === status));
 }
 
-async function updateBookingStatus(id, status) {
+async function updateBooking(id, status) {
   await fetch(`http://localhost:5000/api/bookings/${id}/status`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    method:"PUT", headers:{"Content-Type":"application/json"},
     body: JSON.stringify({ status })
   });
-  showToast(`✅ Booking ${status}`);
+  showToast(`Booking ${status}`);
   loadAllBookings();
 }
 
 async function deleteBooking(id) {
   if (!confirm("Delete this booking?")) return;
-  await fetch(`http://localhost:5000/api/admin/bookings/${id}`, { method: "DELETE" });
-  showToast("✅ Booking deleted");
+  await fetch(`http://localhost:5000/api/admin/bookings/${id}`, { method:"DELETE" });
+  showToast("Booking deleted");
   loadAllBookings();
 }
 
-// ==============================
-// 4. BLOGS
-// ==============================
+// ══ 4. BLOGS ══
 async function loadBlogs() {
   try {
     const res   = await fetch("http://localhost:5000/api/blogs");
     const blogs = await res.json();
-
-    const container = document.getElementById("blogsList");
-    container.innerHTML = "";
-
-    if (!blogs.length) {
-      container.innerHTML = `<div class="empty-state"><i class="bi bi-newspaper"></i>No blogs yet.</div>`;
-      return;
-    }
-
-    blogs.forEach(b => {
-      container.innerHTML += `
-        <div class="blog-admin-card">
-          <div class="d-flex justify-content-between align-items-start">
-            <div>
-              <h5>${b.title}</h5>
-              <p>${b.summary || ""}</p>
-              <small class="text-muted">
-                <i class="bi bi-person me-1"></i>${b.author || "Admin"}
-                &nbsp;|&nbsp;
-                <span class="badge bg-secondary">${b.category || "General"}</span>
-              </small>
-            </div>
-            <div class="d-flex gap-2 ms-3">
-              <button class="btn btn-sm btn-outline-primary" onclick="editBlog('${b._id}', \`${b.title.replace(/`/g,"'")}\`, \`${b.summary?.replace(/`/g,"'")}\`, \`${b.content?.replace(/`/g,"'")}\`, \`${b.category?.replace(/`/g,"'")}\`, \`${b.image || ""}\`)">
-                <i class="bi bi-pencil"></i>
-              </button>
-              <button class="btn btn-sm btn-outline-danger" onclick="deleteBlog('${b._id}')">
-                <i class="bi bi-trash"></i>
-              </button>
-            </div>
+    const c     = document.getElementById("blogsList");
+    if (!blogs.length) { c.innerHTML = `<div class="empty"><i class="bi bi-newspaper"></i>No blogs yet.</div>`; return; }
+    c.innerHTML = blogs.map(b => `
+      <div class="blog-row">
+        <div class="blog-row-top">
+          <div style="flex:1">
+            <h4>${b.title}</h4>
+            <p>${b.summary || ""}</p>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="btn btn-blue" onclick='editBlog(${JSON.stringify(b)})'><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-rose" onclick="deleteBlog('${b._id}')"><i class="bi bi-trash"></i></button>
           </div>
         </div>
-      `;
-    });
-  } catch (err) {
-    document.getElementById("blogsList").innerHTML =
-      `<div class="empty-state text-danger">❌ Failed to load blogs.</div>`;
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
+          <span class="tag muted"><i class="bi bi-person"></i> ${b.author || "Admin"}</span>
+          <span class="tag blue">${b.category || "General"}</span>
+        </div>
+      </div>
+    `).join("");
+  } catch {
+    document.getElementById("blogsList").innerHTML = `<div class="empty"><i class="bi bi-wifi-off"></i>Failed to load.</div>`;
   }
 }
 
 function openBlogModal() {
   document.getElementById("blogModalTitle").innerHTML = `<i class="bi bi-pencil me-2"></i>New Blog Post`;
-  document.getElementById("blogEditId").value   = "";
-  document.getElementById("blogTitle").value    = "";
-  document.getElementById("blogSummary").value  = "";
-  document.getElementById("blogContent").value  = "";
-  document.getElementById("blogCategory").value = "";
-  document.getElementById("blogImage").value    = "";
+  ["blogEditId","blogTitle","blogSummary","blogContent","blogCategory","blogImage"].forEach(id => document.getElementById(id).value = "");
   openModal("blogModal");
 }
 
-function editBlog(id, title, summary, content, category, image) {
+function editBlog(b) {
   document.getElementById("blogModalTitle").innerHTML = `<i class="bi bi-pencil me-2"></i>Edit Blog Post`;
-  document.getElementById("blogEditId").value   = id;
-  document.getElementById("blogTitle").value    = title;
-  document.getElementById("blogSummary").value  = summary;
-  document.getElementById("blogContent").value  = content;
-  document.getElementById("blogCategory").value = category;
-  document.getElementById("blogImage").value    = image;
+  document.getElementById("blogEditId").value   = b._id;
+  document.getElementById("blogTitle").value    = b.title || "";
+  document.getElementById("blogSummary").value  = b.summary || "";
+  document.getElementById("blogContent").value  = b.content || "";
+  document.getElementById("blogCategory").value = b.category || "";
+  document.getElementById("blogImage").value    = b.image || "";
   openModal("blogModal");
 }
 
 async function saveBlog() {
-  const id       = document.getElementById("blogEditId").value;
-  const title    = document.getElementById("blogTitle").value.trim();
-  const summary  = document.getElementById("blogSummary").value.trim();
-  const content  = document.getElementById("blogContent").value.trim();
-  const category = document.getElementById("blogCategory").value.trim();
-  const image    = document.getElementById("blogImage").value.trim();
-
+  const id      = document.getElementById("blogEditId").value;
+  const title   = document.getElementById("blogTitle").value.trim();
+  const content = document.getElementById("blogContent").value.trim();
   if (!title || !content) { showToast("Title and content are required", "danger"); return; }
 
   const payload = {
-    title, summary, content, category, image,
-    author: adminUser.fullName,
-    role:   "admin"
+    title, content,
+    summary:  document.getElementById("blogSummary").value.trim(),
+    category: document.getElementById("blogCategory").value.trim(),
+    image:    document.getElementById("blogImage").value.trim(),
+    author: adminUser.fullName, role: "admin"
   };
 
-  let res;
-  if (id) {
-    // EDIT
-    res = await fetch(`http://localhost:5000/api/blogs/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-  } else {
-    // CREATE
-    res = await fetch("http://localhost:5000/api/blogs", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-  }
-
-  if (res.ok) {
-    showToast(id ? "✅ Blog updated!" : "✅ Blog created!");
-    closeModal("blogModal");
-    loadBlogs();
-  } else {
-    const data = await res.json();
-    showToast(data.message || "Failed", "danger");
-  }
+  const res = await fetch(`http://localhost:5000/api/blogs${id ? "/" + id : ""}`, {
+    method: id ? "PUT" : "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify(payload)
+  });
+  if (res.ok) { showToast(id ? "Blog updated!" : "Blog created!"); closeModal("blogModal"); loadBlogs(); }
+  else { const d = await res.json(); showToast(d.message || "Failed", "danger"); }
 }
 
 async function deleteBlog(id) {
-  if (!confirm("Delete this blog post?")) return;
-  await fetch(`http://localhost:5000/api/blogs/${id}`, { method: "DELETE" });
-  showToast("✅ Blog deleted");
+  if (!confirm("Delete this blog?")) return;
+  await fetch(`http://localhost:5000/api/blogs/${id}`, { method:"DELETE" });
+  showToast("Blog deleted");
   loadBlogs();
 }
+const BASE = "http://localhost:5000";
 
-// ==============================
-// 5. SUCCESS STORIES
-// ==============================
-async function loadStories() {
-  try {
-    const res     = await fetch("http://localhost:5000/api/stories/pending");
-    const stories = await res.json();
+async function loadAllStories() {
+  const [pendingRes, approvedRes] = await Promise.all([
+    fetch(`${BASE}/api/stories/pending`),
+    fetch(`${BASE}/api/stories`)
+  ]);
 
-    const container = document.getElementById("storiesList");
-    container.innerHTML = "";
+  const pending  = await pendingRes.json();
+  const approved = await approvedRes.json();
+  const all      = [...pending, ...approved];
 
-    if (!stories.length) {
-      container.innerHTML = `<div class="empty-state"><i class="bi bi-chat-quote"></i>No pending stories.</div>`;
-      return;
-    }
+  const container = document.getElementById("storiesList");
 
-    stories.forEach(s => {
-      container.innerHTML += `
-        <div class="story-card">
-          <div class="d-flex justify-content-between align-items-start">
-            <div>
-              <strong>${s.name}</strong>
-              <span class="badge bg-warning text-dark ms-2">Pending</span><br>
-              <p class="mt-2 mb-1" style="font-size:13px;">${s.content}</p>
-              <small class="text-muted">Result: ${s.result || "—"}</small>
-            </div>
-            <div class="d-flex gap-2 ms-3">
-              <button class="btn btn-sm btn-success" onclick="approveStory('${s._id}')">
-                <i class="bi bi-check-circle"></i> Approve
-              </button>
-              <button class="btn btn-sm btn-outline-danger" onclick="deleteStory('${s._id}')">
-                <i class="bi bi-trash"></i> Reject
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-    });
-  } catch (err) {
-    document.getElementById("storiesList").innerHTML =
-      `<div class="empty-state text-danger">❌ Failed to load stories.</div>`;
+  if (!all.length) {
+    container.innerHTML = `<div class="empty"><i class="bi bi-hourglass-split"></i> No stories yet</div>`;
+    return;
   }
+
+  container.innerHTML = all.map(s => `
+    <div class="story-item" id="story-${s._id}">
+      <div class="story-info">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+          <strong>${s.name}</strong>
+          <span class="${s.status === 'approved' ? 'badge-approved' : 'badge-pending'}">
+            ${s.status === 'approved' ? '✅ Approved' : '⏳ Pending'}
+          </span>
+        </div>
+        <span class="result-tag">🏆 ${s.result}</span>
+        <p>${s.content}</p>
+      </div>
+      <div class="story-actions">
+        ${s.status === 'pending' ? `
+          <button class="btn-approve" onclick="approveStory('${s._id}')">
+            <i class="bi bi-check-lg"></i> Approve
+          </button>
+        ` : ''}
+        <button class="btn-reject" onclick="deleteStory('${s._id}')">
+          <i class="bi bi-trash"></i> Delete
+        </button>
+      </div>
+    </div>
+  `).join("");
 }
 
 async function approveStory(id) {
-  await fetch(`http://localhost:5000/api/stories/${id}/approve`, { method: "PUT" });
-  showToast("✅ Story approved!");
-  loadStories();
+  await fetch(`${BASE}/api/stories/${id}/approve`, { method: "PUT" });
+  loadAllStories();
 }
 
 async function deleteStory(id) {
-  await fetch(`http://localhost:5000/api/stories/${id}`, { method: "DELETE" });
-  showToast("🗑 Story rejected & deleted");
-  loadStories();
+  if (!confirm("Delete this story?")) return;
+  await fetch(`${BASE}/api/stories/${id}`, { method: "DELETE" });
+  document.getElementById(`story-${id}`).remove();
+  checkEmpty();
 }
 
-// ==============================
-// FORMAT GOAL
-// ==============================
-function formatGoal(goal) {
-  const goals = {
-    lose_weight:     "🔥 Lose Weight",
-    gain_weight:     "💪 Gain Weight",
-    maintain_weight: "⚖️ Maintain",
-    build_muscle:    "🏋️ Build Muscle",
-    improve_fitness: "🏃 Fitness",
-    eat_healthier:   "🥗 Healthier"
-  };
-  return goals[goal] || goal || "—";
+function checkEmpty() {
+  const container = document.getElementById("storiesList");
+  if (!container.children.length) {
+    container.innerHTML = `<div class="empty"><i class="bi bi-hourglass-split"></i> No stories yet</div>`;
+  }
 }
 
-// ==============================
-// INIT
-// ==============================
+loadAllStories();
+
+// ══ INIT ══
 loadUsers();
 loadNutritionists();
 loadAllBookings();
 loadBlogs();
-loadStories();
-
+loadPendingStories();
 </script>
 </body>
 </html>

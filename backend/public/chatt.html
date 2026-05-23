@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Viora Chat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <style>
+    :root{--g50:#f0f8eb;--g100:#d6edca;--g200:#add599;--g400:#6aaa4a;--g600:#4A7337;--g800:#2d4a23;--gr50:#f8fafc;--gr100:#f1f5f0;--gr200:#e2e8df;--gr400:#9aab95;--gr600:#5a6b56;--gr800:#2d3829;--wh:#fff;--rl:18px;--sh:0 4px 24px rgba(46,77,31,.10);}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:#edf2e8;min-height:100vh;display:flex;flex-direction:column;}
+    /* TOPBAR */
+    .topbar{height:62px;background:var(--wh);border-bottom:1px solid var(--gr200);display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(46,77,31,.06);}
+    .logo{font-weight:900;font-size:19px;color:var(--g600);text-decoration:none;display:flex;align-items:center;gap:8px;}
+    .logo-box{width:32px;height:32px;background:linear-gradient(135deg,var(--g600),var(--g400));border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;}
+    .back-btn{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;border:1px solid var(--gr200);background:transparent;color:var(--gr600);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;}
+    .back-btn:hover{background:var(--gr100);color:var(--gr800);}
+    /* LAYOUT */
+    .chat-layout{flex:1;display:grid;grid-template-columns:300px 1fr;max-width:1160px;margin:24px auto;width:100%;padding:0 20px;gap:18px;}
+    /* CONTACTS */
+    .contacts-panel{background:var(--wh);border-radius:var(--rl);border:1px solid var(--gr200);box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden;max-height:calc(100vh - 110px);}
+    .contacts-header{padding:18px 18px 14px;border-bottom:1px solid var(--gr100);background:linear-gradient(135deg,var(--g600) 0%,#5d9441 100%);}
+    .contacts-header h3{font-size:15px;font-weight:800;color:#fff;margin-bottom:3px;}
+    .contacts-header p{font-size:11px;color:rgba(255,255,255,.75);}
+    .contacts-search{padding:12px 14px;border-bottom:1px solid var(--gr100);}
+    .search-box{background:var(--gr50);border:1px solid var(--gr200);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:8px;}
+    .search-box i{color:var(--gr400);font-size:14px;}
+    .search-box input{flex:1;border:none;background:transparent;outline:none;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--gr800);}
+    .contacts-list{flex:1;overflow-y:auto;padding:8px;}
+    .contact-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;cursor:pointer;transition:all .2s;margin-bottom:2px;border:1px solid transparent;}
+    .contact-item:hover{background:var(--g50);border-color:var(--g100);}
+    .contact-item.active{background:var(--g50);border-color:var(--g200);}
+    .c-av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--g600),var(--g400));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;flex-shrink:0;position:relative;}
+    .c-av::after{content:'';position:absolute;bottom:1px;right:1px;width:10px;height:10px;border-radius:50%;background:#22c55e;border:2px solid #fff;}
+    .c-info{flex:1;min-width:0;}
+    .c-name{font-size:13px;font-weight:700;color:var(--gr800);}
+    .c-preview{font-size:11px;color:var(--gr400);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+    .c-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;}
+    .c-time{font-size:10px;color:var(--gr400);}
+    .unread-dot{width:18px;height:18px;border-radius:50%;background:var(--g600);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+    .s-badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+    .s-acc{background:#dcfce7;color:#16a34a;}
+    .s-pen{background:#fef9c3;color:#ca8a04;}
+    .s-rej{background:#fee2e2;color:#dc2626;}
+    .no-c{text-align:center;padding:40px 20px;color:var(--gr400);font-size:13px;}
+    .no-c i{font-size:36px;display:block;margin-bottom:10px;opacity:.4;}
+    .loading-c{text-align:center;padding:30px;color:var(--gr400);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:10px;}
+    .spinner{width:28px;height:28px;border:3px solid var(--g100);border-top-color:var(--g600);border-radius:50%;animation:spin .8s linear infinite;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    /* CHAT PANEL */
+    .chat-panel{background:var(--wh);border-radius:var(--rl);border:1px solid var(--gr200);box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden;min-height:560px;max-height:calc(100vh - 110px);}
+    .chat-header{padding:14px 20px;border-bottom:1px solid var(--gr100);display:flex;align-items:center;justify-content:space-between;background:var(--wh);flex-shrink:0;}
+    .ch-left{display:flex;align-items:center;gap:12px;}
+    .ch-av{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--g600),var(--g400));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;flex-shrink:0;position:relative;}
+    .ch-av::after{content:'';position:absolute;bottom:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff;}
+    .ch-name{font-size:15px;font-weight:800;color:var(--gr800);}
+    .ch-status{font-size:11px;color:#22c55e;font-weight:600;margin-top:1px;}
+    .ch-role{font-size:10px;color:var(--gr400);margin-top:1px;}
+    .del-btn{padding:7px 12px;border-radius:9px;border:1px solid #fecaca;background:#fff5f5;color:#dc2626;font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;gap:5px;transition:all .2s;}
+    .del-btn:hover{background:#dc2626;color:#fff;border-color:#dc2626;}
+    /* MESSAGES */
+    .chat-msgs{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;background:#f4f8f1;}
+    .empty-chat{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:40px;color:var(--gr400);text-align:center;}
+    .empty-chat i{font-size:48px;opacity:.25;}
+    .empty-chat h4{font-size:16px;font-weight:800;color:var(--gr600);}
+    .empty-chat p{font-size:13px;}
+    .no-partner{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:60px 40px;color:var(--gr400);text-align:center;}
+    .no-partner .big-icon{width:90px;height:90px;border-radius:50%;background:var(--g50);display:flex;align-items:center;justify-content:center;font-size:40px;}
+    .no-partner h3{font-size:18px;font-weight:800;color:var(--gr600);}
+    .no-partner p{font-size:13px;max-width:280px;}
+    .date-sep{display:flex;align-items:center;gap:10px;}
+    .date-sep::before,.date-sep::after{content:'';flex:1;height:1px;background:var(--gr200);}
+    .date-sep span{font-size:11px;color:var(--gr400);font-weight:600;white-space:nowrap;background:#f4f8f1;padding:3px 10px;}
+    .msg{display:flex;gap:9px;align-items:flex-end;animation:msgIn .25s ease;}
+    @keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .msg.mine{flex-direction:row-reverse;}
+    .m-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;color:#fff;}
+    .m-av.o{background:linear-gradient(135deg,var(--g600),var(--g400));}
+    .m-av.m{background:linear-gradient(135deg,#475569,#64748b);}
+    .m-body{max-width:68%;}
+    .m-bubble{padding:11px 15px;border-radius:16px;font-size:14px;line-height:1.65;word-break:break-word;}
+    .msg.other .m-bubble{background:var(--wh);color:var(--gr800);border:1px solid var(--gr200);border-bottom-right-radius:4px;}
+    .msg.mine  .m-bubble{background:linear-gradient(135deg,var(--g600),#5d9441);color:#fff;border-bottom-left-radius:4px;}
+    .m-foot{display:flex;align-items:center;gap:4px;margin-top:4px;}
+    .msg.mine .m-foot{justify-content:flex-end;}
+    .m-time{font-size:10px;color:var(--gr400);}
+    .tick{font-size:13px;color:var(--g400);}
+    .typing-row{display:none;align-items:flex-end;gap:9px;}
+    .typing-row.show{display:flex;}
+    .t-bubble{background:var(--wh);border:1px solid var(--gr200);border-radius:16px;border-bottom-right-radius:4px;padding:11px 16px;display:flex;gap:4px;align-items:center;}
+    .t-bubble span{width:7px;height:7px;background:var(--gr400);border-radius:50%;animation:bounce 1.2s infinite;}
+    .t-bubble span:nth-child(2){animation-delay:.2s}
+    .t-bubble span:nth-child(3){animation-delay:.4s}
+    @keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-6px);opacity:1}}
+    /* SUGGESTIONS */
+    .suggest-bar{padding:10px 16px 4px;display:flex;gap:7px;flex-wrap:wrap;background:var(--wh);border-top:1px solid var(--gr100);flex-shrink:0;}
+    .chip-btn{padding:5px 13px;border-radius:20px;border:1.5px solid var(--g200);background:var(--g50);color:var(--g600);font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif;}
+    .chip-btn:hover{background:var(--g600);color:#fff;border-color:var(--g600);}
+    /* INPUT */
+    .input-zone{padding:12px 16px;border-top:1px solid var(--gr100);background:var(--wh);display:flex;align-items:flex-end;gap:10px;flex-shrink:0;}
+    .input-wrap{flex:1;background:var(--gr50);border:2px solid var(--gr200);border-radius:14px;display:flex;align-items:flex-end;padding:4px 6px 4px 12px;transition:border-color .2s;}
+    .input-wrap:focus-within{border-color:var(--g400);}
+    .msg-input{flex:1;border:none;background:transparent;padding:8px 0;font-size:14px;font-family:'Plus Jakarta Sans',sans-serif;outline:none;resize:none;max-height:120px;color:var(--gr800);line-height:1.5;}
+    .msg-input::placeholder{color:var(--gr400);}
+    .send-btn{width:46px;height:46px;border-radius:13px;background:var(--g600);color:#fff;border:none;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:all .2s;flex-shrink:0;}
+    .send-btn:hover{background:var(--g800);transform:scale(1.05);}
+    /* TOAST */
+    .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--gr800);color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;opacity:0;transition:all .3s ease;z-index:9999;}
+    .toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+    /* MODAL */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:500;align-items:center;justify-content:center;}
+    .overlay.show{display:flex;}
+    .modal{background:#fff;border-radius:18px;padding:30px;max-width:340px;width:90%;text-align:center;animation:pop .28s ease;}
+    @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+    .modal h3{font-size:17px;font-weight:800;color:var(--gr800);margin-bottom:8px;}
+    .modal p{font-size:13px;color:var(--gr400);margin-bottom:22px;}
+    .modal-btns{display:flex;gap:10px;justify-content:center;}
+    .btn-no{padding:9px 20px;border-radius:9px;border:1px solid var(--gr200);background:#fff;color:var(--gr600);font-size:13px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+    .btn-yes{padding:9px 20px;border-radius:9px;border:none;background:#dc2626;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+    .btn-yes:hover{background:#b91c1c;}
+    .contacts-list::-webkit-scrollbar,.chat-msgs::-webkit-scrollbar{width:4px;}
+    .contacts-list::-webkit-scrollbar-thumb,.chat-msgs::-webkit-scrollbar-thumb{background:var(--g200);border-radius:4px;}
+    @media(max-width:780px){.chat-layout{grid-template-columns:1fr;padding:0 10px;}.contacts-panel{max-height:260px;}}
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="HomePage.html" class="logo">
+    <div class="logo-box"><i class="bi bi-heart-pulse-fill"></i></div>
+    Viora
+  </a>
+  <a href="#" class="back-btn" id="dashBackBtn">
+    <i class="bi bi-arrow-left"></i> Back to Dashboard
+  </a>
+</header>
+
+<div class="chat-layout">
+  <div class="contacts-panel">
+    <div class="contacts-header">
+      <h3 id="panelTitle">Conversations</h3>
+      <p id="panelSub">Select a chat</p>
+    </div>
+    <div class="contacts-search">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="text" id="searchInput" placeholder="Search…" oninput="filterContacts(this.value)">
+      </div>
+    </div>
+    <div class="contacts-list" id="contactsList">
+      <div class="loading-c"><div class="spinner"></div><span>Loading…</span></div>
+    </div>
+  </div>
+
+  <div class="chat-panel" id="chatPanel">
+    <div class="no-partner" id="noChatState">
+      <div class="big-icon">💬</div>
+      <h3>Select a chat</h3>
+      <p>Select someone from the list on the left to start chatting</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="bi bi-check-circle-fill"></i><span id="toastTxt"></span></div>
+
+<div class="overlay" id="confirmOverlay">
+  <div class="modal">
+    <h3>🗑️ Delete Conversation</h3>
+    <p>Are you sure you want to delete all messages? This cannot be undone.</p>
+    <div class="modal-btns">
+      <button class="btn-no" onclick="closeModal()">Cancel</button>
+      <button class="btn-yes" onclick="executeClear()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:5000';
+const CHAT_PFX = 'viora_chat_';
+
+function chatKey(a,b){ return CHAT_PFX+[a,b].sort().join('_'); }
+function loadMsgs(k){ try{return JSON.parse(localStorage.getItem(k))||[];}catch{return[];} }
+function saveMsgs(k,m){ localStorage.setItem(k,JSON.stringify(m)); }
+function initials(n){ if(!n)return'?'; return n.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function fmtTime(ts){
+  if(!ts)return'';
+  const d=new Date(ts),t=new Date();
+  return d.toDateString()===t.toDateString()
+    ? d.toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'})
+    : d.toLocaleDateString('ar',{day:'numeric',month:'short'});
+}
+function fmtDate(ts){
+  const d=new Date(ts),t=new Date(),y=new Date(t);y.setDate(t.getDate()-1);
+  if(d.toDateString()===t.toDateString())return'Today';
+  if(d.toDateString()===y.toDateString())return'Yesterday';
+  return d.toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long'});
+}
+
+const me = JSON.parse(localStorage.getItem('user')||'null');
+if(!me){window.location.href='login.html';}
+const isNutri = me?.role==='nutritionist';
+
+document.getElementById('dashBackBtn').href = isNutri ? 'NutritionistPanel.html' : 'UserDashboard.html';
+document.getElementById('panelTitle').textContent = isNutri ? 'My Patients' : 'My Nutritionists';
+document.getElementById('panelSub').textContent   = isNutri ? 'Everyone who booked with you' : 'Your assigned nutritionist';
+
+const params = new URLSearchParams(window.location.search);
+const deepId   = params.get('partnerId');
+const deepName = decodeURIComponent(params.get('partnerName')||'');
+
+let allContacts = [];
+let active = null;
+let pendingClearKey = null;
+
+// ══ LOAD CONTACTS FROM API ══
+async function loadContacts(){
+  try{
+    let data=[];
+    if(isNutri){
+      // nutritionist: get all patients who booked with him
+      const res = await fetch(`${API}/api/nutritionist/bookings/${me._id}`);
+      data = await res.json();
+      const map = new Map();
+      (data||[]).forEach(b=>{
+        if(!b.userId) return;
+        const ex = map.get(b.userId);
+        if(!ex || b.status==='accepted'){
+          map.set(b.userId,{id:b.userId, name:b.userName||'Patient', role:'user', status:b.status||'pending', date:b.date||''});
+        }
+      });
+      allContacts = [...map.values()];
+    } else {
+      // user: get bookings to find nutritionist(s)
+      const res = await fetch(`${API}/api/user/bookings/${me._id}`);
+      data = await res.json();
+      const map = new Map();
+      (data||[]).forEach(b=>{
+        if(!b.nutritionistId) return;
+        if(!map.has(b.nutritionistId)){
+          map.set(b.nutritionistId,{id:b.nutritionistId, name:b.nutritionistName||'Nutritionist', role:'nutritionist', status:b.status||'pending', date:b.date||''});
+        }
+      });
+      allContacts = [...map.values()];
+    }
+  } catch(e){
+    console.error(e);
+    allContacts=[];
+  }
+
+  // inject deep-link contact if not in list
+  if(deepId && deepName){
+    const ex = allContacts.find(c=>c.id===deepId);
+    if(!ex) allContacts.unshift({id:deepId,name:deepName,role:isNutri?'user':'nutritionist',status:'accepted',date:''});
+  }
+
+  renderContacts();
+
+  if(deepId){
+    const c=allContacts.find(x=>x.id===deepId);
+    if(c) openChat(c);
+  } else if(allContacts.length===1){
+    openChat(allContacts[0]);
+  }
+}
+
+// ══ RENDER CONTACTS ══
+function renderContacts(filter=''){
+  const el = document.getElementById('contactsList');
+  const list = allContacts.filter(c=>!filter||c.name.toLowerCase().includes(filter.toLowerCase()));
+  if(!list.length){
+    el.innerHTML=`<div class="no-c"><i class="bi bi-people"></i><p>${filter?'No results':(isNutri?'No patients yet':'No nutritionist yet')}</p></div>`;
+    return;
+  }
+  el.innerHTML = list.map(c=>{
+    const k=chatKey(me._id,c.id);
+    const msgs=loadMsgs(k);
+    const last=msgs[msgs.length-1];
+    const preview=last?last.text.replace(/<[^>]*>/g,'').slice(0,38):'Start the conversation…';
+    const ts=last?last.ts:0;
+    const unread=msgs.filter(m=>m.senderId!==me._id&&!m.read).length;
+    const isAct=active?.id===c.id;
+    const sbadge=c.status==='accepted'?`<span class="s-badge s-acc">✓ Accepted</span>`:c.status==='rejected'?`<span class="s-badge s-rej">✗ Rejected</span>`:`<span class="s-badge s-pen">⏳ Pending</span>`;
+    return `<div class="contact-item ${isAct?'active':''}" onclick="openChatById('${c.id}')">
+      <div class="c-av">${initials(c.name)}</div>
+      <div class="c-info">
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+          <span class="c-name">${c.name}</span>${sbadge}
+        </div>
+        <div class="c-preview">${preview}</div>
+      </div>
+      <div class="c-meta">
+        <span class="c-time">${ts?fmtTime(ts):(c.date||'')}</span>
+        ${unread>0?`<span class="unread-dot">${unread}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterContacts(v){renderContacts(v);}
+function openChatById(id){const c=allContacts.find(x=>x.id===id);if(c)openChat(c);}
+
+// ══ OPEN CHAT ══
+function openChat(contact){
+  active=contact;
+  // mark as read
+  const k=chatKey(me._id,contact.id);
+  const msgs=loadMsgs(k).map(m=>({...m,read:true}));
+  saveMsgs(k,msgs);
+  renderContacts(document.getElementById('searchInput').value);
+  buildPanel();
+}
+
+// ══ BUILD PANEL ══
+function buildPanel(){
+  const roleLabel = active.role==='nutritionist'?'Nutritionist':'Patient';
+  const isAccepted = active.status==='accepted';
+
+  // user suggestions
+  const userSuggests = `<div class="suggest-bar" id="sb">
+    <button class="chip-btn" onclick="quickMsg('What is my meal plan?')">🥗 My Plan</button>
+    <button class="chip-btn" onclick="quickMsg('I need advice')">💡 Advice</button>
+    <button class="chip-btn" onclick="quickMsg('Book a consultation')">📅 Appointment</button>
+    <button class="chip-btn" onclick="quickMsg('How is my progress?')">📊 Progress</button>
+  </div>`;
+
+  // nutritionist suggestions
+  const nutriSuggests = `<div class="suggest-bar" id="sb">
+    <button class="chip-btn" onclick="quickMsg('I will send you a meal plan soon 🥗')">📋 Send Plan</button>
+    <button class="chip-btn" onclick="quickMsg('Your appointment is set, do you need to reschedule?')">📅 Confirm Appointment</button>
+    <button class="chip-btn" onclick="quickMsg('How are you today? Are you following the plan?')">💬 Follow Up</button>
+    <button class="chip-btn" onclick="quickMsg('Please send me a report of your meals this week')">📝 Request Report</button>
+  </div>`;
+
+  document.getElementById('chatPanel').innerHTML = `
+    <div class="chat-header">
+      <div class="ch-left">
+        <div class="ch-av">${initials(active.name)}</div>
+        <div>
+          <div class="ch-name">${active.name}</div>
+          <div class="ch-status">● Online</div>
+          <div class="ch-role">${roleLabel}</div>
+        </div>
+      </div>
+      <button class="del-btn" onclick="askClear()"><i class="bi bi-trash3"></i> Delete </button>
+    </div>
+    <div class="chat-msgs" id="mc"></div>
+    ${isNutri ? nutriSuggests : userSuggests}
+    <div class="input-zone">
+      <div class="input-wrap">
+        <textarea class="msg-input" id="mi" placeholder="Type your message…" rows="1"
+          onkeydown="handleKey(event)" oninput="grow(this)"></textarea>
+      </div>
+      <button class="send-btn" onclick="send()"><i class="bi bi-send-fill"></i></button>
+    </div>`;
+
+  renderMsgs();
+}
+
+// ══ RENDER MESSAGES ══
+function renderMsgs(){
+  const mc=document.getElementById('mc');
+  if(!mc||!active)return;
+  const k=chatKey(me._id,active.id);
+  const msgs=loadMsgs(k);
+
+  if(!msgs.length){
+    mc.innerHTML=`<div class="empty-chat">
+      <i class="bi bi-chat-heart"></i>
+      <h4>Start Chatting</h4>
+      <p>Messages are saved automatically and persist across visits</p>
+    </div>`;
+    const sb=document.getElementById('sb');
+    if(sb)sb.style.display='flex';
+    return;
+  }
+
+  const sb=document.getElementById('sb');
+  if(sb)sb.style.display='none';
+
+  mc.innerHTML='';
+  let lastD=null;
+  msgs.forEach(msg=>{
+    const dl=fmtDate(msg.ts);
+    if(dl!==lastD){
+      lastD=dl;
+      const sep=document.createElement('div');
+      sep.className='date-sep';
+      sep.innerHTML=`<span>${dl}</span>`;
+      mc.appendChild(sep);
+    }
+    const mine=msg.senderId===me._id;
+    const el=document.createElement('div');
+    el.className=`msg ${mine?'mine':'other'}`;
+    el.innerHTML=`
+      <div class="m-av ${mine?'m':'o'}">${initials(mine?me.fullName:active.name)}</div>
+      <div class="m-body">
+        <div class="m-bubble">${msg.text}</div>
+        <div class="m-foot">
+          <span class="m-time">${new Date(msg.ts).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'})}</span>
+          ${mine?'<i class="bi bi-check2-all tick"></i>':''}
+        </div>
+      </div>`;
+    mc.appendChild(el);
+  });
+
+  const tr=document.createElement('div');
+  tr.className='typing-row';tr.id='tr';
+  tr.innerHTML=`<div class="m-av o">${initials(active.name)}</div>
+    <div class="t-bubble"><span></span><span></span><span></span></div>`;
+  mc.appendChild(tr);
+  mc.scrollTop=mc.scrollHeight;
+}
+
+// ══ SEND ══
+function send(){
+  const mi=document.getElementById('mi');
+  if(!mi||!active)return;
+  const text=mi.value.trim();
+  if(!text)return;
+  const k=chatKey(me._id,active.id);
+  const msgs=loadMsgs(k);
+  msgs.push({id:Date.now(),senderId:me._id,senderName:me.fullName,text,ts:Date.now(),read:false});
+  saveMsgs(k,msgs);
+  mi.value='';mi.style.height='auto';
+  renderMsgs();
+  renderContacts(document.getElementById('searchInput').value);
+}
+
+function quickMsg(t){const mi=document.getElementById('mi');if(mi){mi.value=t;send();}}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+function grow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px';}
+
+function askClear(){pendingClearKey=chatKey(me._id,active.id);document.getElementById('confirmOverlay').classList.add('show');}
+function closeModal(){document.getElementById('confirmOverlay').classList.remove('show');pendingClearKey=null;}
+function executeClear(){
+  if(pendingClearKey){localStorage.removeItem(pendingClearKey);closeModal();renderMsgs();renderContacts(document.getElementById('searchInput').value);showToast('Delete');}
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastTxt').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+loadContacts();
+</script>
+</body>
+</html>

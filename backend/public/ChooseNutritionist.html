@@ -1,283 +1,544 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-    <link rel="stylesheet" href="../bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/styles/style.css">
-    <title>Choose Your Nutritionist - NutriAI</title>
-    <style>
-        :root {
-            --primary: #4A7337;
-            --primary-dark: #2d4a23;
-            --primary-light: #6b9d4f;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <title>Choose Your Nutritionist – Viora</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        .page-container {
-            min-height: 100vh;
-            background: linear-gradient(135deg, rgba(74, 115, 55, 0.05) 0%, rgba(255, 255, 255, 100%) 100%);
-        }
+    :root {
+      --green:       #3a6b2a;
+      --green-mid:   #4f8c3a;
+      --green-light: #7ab55c;
+      --cream:       #f7f4ee;
+      --sand:        #e8e0d0;
+      --bark:        #2c1f0e;
+      --text:        #1c1c1c;
+      --muted:       #7a7a7a;
+    }
 
-        .navbar-enhanced {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            padding: 15px 0;
-            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            border-bottom: 1px solid rgba(74, 115, 55, 0.1);
-        }
+    html { scroll-behavior: smooth; }
 
-        .nav-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
-        .logo-modern {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--primary);
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+    /* ── BG TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(90,160,55,.12) 0%, transparent 50%),
+        radial-gradient(circle at 85% 75%, rgba(58,107,42,.10) 0%, transparent 50%);
+      pointer-events: none; z-index: 0;
+    }
 
-        .nutritionist-section {
-            padding: 60px 5%;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 6%;
+      background: rgba(247,244,238,.88);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(58,107,42,.12);
+    }
 
-        .section-header {
-            text-align: center;
-            margin-bottom: 50px;
-        }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px; font-weight: 800;
+      color: var(--green);
+      text-decoration: none;
+      display: flex; align-items: center; gap: 9px;
+    }
+    .logo i { font-size: 22px; }
 
-        .section-header h2 {
-            font-size: 42px;
-            font-weight: 800;
-            margin-bottom: 15px;
-            color: #1a1a1a;
-        }
+    .back-btn {
+      display: flex; align-items: center; gap: 7px;
+      padding: 9px 20px;
+      background: var(--green);
+      color: #fff;
+      border-radius: 50px;
+      font-size: 13px; font-weight: 600;
+      text-decoration: none;
+      transition: background .25s, transform .2s;
+    }
+    .back-btn:hover { background: var(--green-mid); transform: translateY(-1px); }
 
-        .section-header p {
-            font-size: 16px;
-            color: #666;
-            margin: 0;
-        }
+    /* ── HERO ── */
+    .hero {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 80px 6% 50px;
+    }
 
-        .nutritionist-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 30px;
-            margin-bottom: 40px;
-        }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(58,107,42,.1);
+      color: var(--green);
+      font-size: 12px; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase;
+      padding: 6px 16px; border-radius: 50px;
+      margin-bottom: 22px;
+      border: 1px solid rgba(58,107,42,.2);
+    }
 
-        .nutritionist-card {
-            background: linear-gradient(135deg, #ffffff 0%, #f8fafb 100%);
-            border: 1px solid rgba(74, 115, 55, 0.1);
-            border-radius: 16px;
-            padding: 30px;
-            text-align: center;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
-        }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(38px, 6vw, 64px);
+      font-weight: 800;
+      color: var(--bark);
+      line-height: 1.1;
+      margin-bottom: 18px;
+    }
 
-        .nutritionist-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 20px 50px rgba(74, 115, 55, 0.15);
-            border-color: var(--primary);
-        }
+    .hero h1 span {
+      color: var(--green);
+      position: relative;
+      display: inline-block;
+    }
+    .hero h1 span::after {
+      content: '';
+      position: absolute; left: 0; bottom: -4px;
+      width: 100%; height: 3px;
+      background: var(--green-light);
+      border-radius: 2px;
+    }
 
-        .nutritionist-avatar {
-            width: 100px;
-            height: 100px;
-            background: linear-gradient(135deg, var(--primary), var(--primary-light));
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 48px;
-            color: white;
-            margin: 0 auto 20px;
-        }
+    .hero p {
+      font-size: 16px; color: var(--muted);
+      max-width: 480px; margin: 0 auto 40px;
+      line-height: 1.7;
+    }
 
-        .nutritionist-name {
-            font-size: 20px;
-            font-weight: 700;
-            color: #1a1a1a;
-            margin: 15px 0 5px;
-        }
+    /* search bar */
+    .search-wrap {
+      display: flex; align-items: center; justify-content: center;
+      max-width: 420px; margin: 0 auto;
+      background: #fff;
+      border: 1.5px solid var(--sand);
+      border-radius: 50px;
+      padding: 10px 10px 10px 22px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.06);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .search-wrap:focus-within {
+      border-color: var(--green-light);
+      box-shadow: 0 0 0 4px rgba(90,160,55,.12);
+    }
+    .search-wrap input {
+      flex: 1; border: none; outline: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px; color: var(--text);
+      background: transparent;
+    }
+    .search-wrap input::placeholder { color: #bbb; }
+    .search-wrap button {
+      background: var(--green); color: #fff;
+      border: none; border-radius: 50px;
+      padding: 9px 20px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background .2s;
+    }
+    .search-wrap button:hover { background: var(--green-mid); }
 
-        .nutritionist-specialty {
-            font-size: 14px;
-            color: var(--primary);
-            font-weight: 600;
-            margin-bottom: 15px;
-        }
+    /* ── STATS BAR ── */
+    .stats-bar {
+      position: relative; z-index: 1;
+      display: flex; justify-content: center; gap: 40px;
+      flex-wrap: wrap;
+      padding: 28px 6%;
+      margin: 0 auto 10px;
+      max-width: 780px;
+    }
+    .stat-item { text-align: center; }
+    .stat-item strong {
+      display: block;
+      font-family: 'Playfair Display', serif;
+      font-size: 30px; color: var(--green);
+    }
+    .stat-item span { font-size: 12px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
 
-        .nutritionist-info {
-            font-size: 14px;
-            color: #666;
-            line-height: 1.6;
-            margin-bottom: 20px;
-        }
+    /* ── GRID ── */
+    .grid-section {
+      position: relative; z-index: 1;
+      max-width: 1200px; margin: 0 auto;
+      padding: 20px 5% 80px;
+    }
 
-        .nutritionist-rating {
-            font-size: 13px;
-            color: #f59e0b;
-            margin-bottom: 20px;
-        }
+    .grid-label {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 32px;
+    }
+    .grid-label h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; color: var(--bark);
+    }
+    .grid-label .line {
+      flex: 1; height: 1px;
+      background: linear-gradient(to right, var(--sand), transparent);
+    }
+    .count-badge {
+      background: var(--green);
+      color: #fff; font-size: 12px; font-weight: 700;
+      padding: 3px 10px; border-radius: 50px;
+    }
 
-        .btn-primary-large {
-            padding: 12px 30px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 50px;
-            font-weight: 700;
-            font-size: 14px;
-            text-decoration: none;
-            display: inline-block;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            cursor: pointer;
-        }
+    #nutritionistsList {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 28px;
+    }
 
-        .btn-primary-large:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(74, 115, 55, 0.3);
-        }
+    /* ── CARD ── */
+    .n-card {
+      background: #fff;
+      border: 1px solid rgba(58,107,42,.08);
+      border-radius: 20px;
+      overflow: hidden;
+      transition: transform .3s ease, box-shadow .3s ease;
+      animation: fadeUp .5s ease both;
+    }
+    .n-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 24px 56px rgba(58,107,42,.14);
+    }
 
-        .btn-secondary-large {
-            padding: 12px 30px;
-            background: transparent;
-            color: var(--primary);
-            border: 2px solid var(--primary);
-            border-radius: 50px;
-            font-weight: 700;
-            font-size: 14px;
-            text-decoration: none;
-            display: inline-block;
-            transition: all 0.3s;
-            cursor: pointer;
-        }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
 
-        .btn-secondary-large:hover {
-            background: var(--primary);
-            color: white;
-        }
+    /* card top strip */
+    .card-top {
+      background: linear-gradient(135deg, var(--green) 0%, var(--green-light) 100%);
+      padding: 32px 28px 20px;
+      position: relative;
+      display: flex; align-items: flex-end; gap: 18px;
+    }
+    /* decorative dots */
+    .card-top::before {
+      content: '';
+      position: absolute; top: 14px; right: 20px;
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.08);
+    }
+    .card-top::after {
+      content: '';
+      position: absolute; top: 30px; right: 50px;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.06);
+    }
 
-        @media (max-width: 768px) {
-            .section-header h2 {
-                font-size: 28px;
-            }
+    .avatar {
+      width: 66px; height: 66px; flex-shrink: 0;
+      background: rgba(255,255,255,.22);
+      border: 2.5px solid rgba(255,255,255,.5);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; color: #fff;
+      font-weight: 700;
+      letter-spacing: -1px;
+    }
 
-            .nutritionist-grid {
-                grid-template-columns: 1fr;
-            }
+    .card-top-info { color: #fff; }
+    .card-top-info h3 { font-size: 17px; font-weight: 700; margin-bottom: 3px; }
+    .card-top-info .tag {
+      display: inline-block;
+      background: rgba(255,255,255,.2);
+      font-size: 11px; font-weight: 600;
+      padding: 3px 10px; border-radius: 50px;
+      letter-spacing: .05em;
+    }
 
-            .nav-container {
-                flex-direction: column;
-                gap: 15px;
-            }
-        }
-    </style>
+    /* card body */
+    .card-body {
+      padding: 22px 24px 24px;
+    }
+
+    .stars {
+      color: #f5a623;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .stars span { color: var(--muted); font-size: 12px; }
+
+    .card-meta {
+      display: flex; gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .chip {
+      display: flex; align-items: center; gap: 5px;
+      background: var(--cream);
+      border: 1px solid var(--sand);
+      padding: 5px 12px; border-radius: 50px;
+      font-size: 12px; color: var(--muted);
+      font-weight: 500;
+    }
+    .chip i { color: var(--green); font-size: 13px; }
+
+    .card-desc {
+      font-size: 13px; color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 20px;
+      min-height: 52px;
+    }
+
+    .book-btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--green);
+      color: #fff;
+      border: none; border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 700;
+      letter-spacing: .03em;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background .25s, transform .2s, box-shadow .2s;
+    }
+    .book-btn:hover {
+      background: var(--green-mid);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(58,107,42,.28);
+    }
+    .book-btn i { font-size: 16px; }
+
+    /* ── EMPTY & LOADING ── */
+    .state-msg {
+      grid-column: 1/-1;
+      text-align: center; padding: 60px 20px; color: var(--muted);
+    }
+    .state-msg i { font-size: 48px; display: block; margin-bottom: 14px; opacity: .35; }
+    .state-msg p { font-size: 15px; }
+
+    /* skeleton shimmer */
+    .skeleton {
+      background: linear-gradient(90deg, #eee 25%, #f5f5f5 50%, #eee 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 8px;
+    }
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to   { background-position: -200% 0; }
+    }
+    .skeleton-card {
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--sand);
+    }
+    .skel-top { height: 120px; }
+    .skel-body { padding: 22px 24px; }
+    .skel-line { height: 12px; border-radius: 4px; margin-bottom: 10px; }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 28px;
+      font-size: 13px; color: #bbb;
+      border-top: 1px solid var(--sand);
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 50px 5% 35px; }
+      .stats-bar { gap: 24px; }
+      nav { padding: 14px 5%; }
+    }
+  </style>
 </head>
 <body>
-    <div class="page-container">
-        <!-- Navigation -->
-        <nav class="navbar-enhanced">
-            <div class="nav-container">
-                <a href="HomePage.html" class="logo-modern">
-                    <i class="bi bi-heart-pulse-fill"></i> NutriAI
-                </a>
-<<<<<<< HEAD
-                
-=======
-                <div style="display: flex; gap: 12px;">
->>>>>>> f3dce4ed3b95927d6f21173c306a29f01d1c26e7
-                    <a href="UserDashboard.html" class="btn-primary-large" style="text-decoration: none;">
-                        <i class="bi bi-arrow-left"></i> Back to Dashboard
-                    </a>
-                </div>
-            </div>
-        </nav>
 
-        <!-- Nutritionist Selection Section -->
-        <section class="nutritionist-section">
-            <div class="section-header">
-                <h2>Choose Your Nutritionist</h2>
-                <p>Select a certified expert who matches your health goals and preferences</p>
-            </div>
+<!-- NAV -->
+<nav>
+  <a href="HomePage.html" class="logo">
+    <i class="bi bi-heart-pulse-fill"></i> viora
+  </a>
+  <a href="UserDashboard.html" class="back-btn">
+    <i class="bi bi-arrow-left"></i> Dashboard
+  </a>
+</nav>
 
-            <div class="nutritionist-grid">
-        
+<!-- HERO -->
+<section class="hero">
+  
+  <h1>Find Your <span>Nutritionist</span></h1>
+  <p>Connect with certified nutrition experts who'll guide you towards your healthiest self.</p>
 
-              
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="Search by name…" oninput="filterCards()">
+    <button onclick="filterCards()"><i class="bi bi-search"></i> Search</button>
+  </div>
+</section>
 
-                <!-- Nutritionist 6 -->
-               <div class="nutritionist-grid" id="nutritionistsList">
-  <!-- cards يتحطو هنا -->
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <strong id="statCount">—</strong>
+    <span>Nutritionists</span>
+  </div>
+  <div class="stat-item">
+    <strong>5.0 ⭐</strong>
+    <span>Avg Rating</span>
+  </div>
+  <div class="stat-item">
+    <strong>100%</strong>
+    <span>Certified</span>
+  </div>
 </div>
-                    
-        </section>
-    </div>
-</body>
-<script>
-async function loadNutritionists() {
-  const res = await fetch("http://localhost:5000/api/nutritionists");
-  const data = await res.json();
 
+<!-- GRID -->
+<div class="grid-section">
+  <div class="grid-label">
+    <h2>Available Experts</h2>
+    <div class="line"></div>
+    <span class="count-badge" id="countBadge">0</span>
+  </div>
+
+  <div id="nutritionistsList">
+    <!-- skeleton placeholders -->
+    <div class="skeleton-card">
+      <div class="skel-top skeleton"></div>
+      <div class="skel-body">
+        <div class="skel-line skeleton" style="width:60%"></div>
+        <div class="skel-line skeleton" style="width:40%"></div>
+        <div class="skel-line skeleton" style="width:80%; margin-top:18px"></div>
+        <div class="skel-line skeleton" style="width:100%; height:40px; margin-top:18px; border-radius:12px"></div>
+      </div>
+    </div>
+    <div class="skeleton-card">
+      <div class="skel-top skeleton"></div>
+      <div class="skel-body">
+        <div class="skel-line skeleton" style="width:55%"></div>
+        <div class="skel-line skeleton" style="width:35%"></div>
+        <div class="skel-line skeleton" style="width:75%; margin-top:18px"></div>
+        <div class="skel-line skeleton" style="width:100%; height:40px; margin-top:18px; border-radius:12px"></div>
+      </div>
+    </div>
+    <div class="skeleton-card">
+      <div class="skel-top skeleton"></div>
+      <div class="skel-body">
+        <div class="skel-line skeleton" style="width:65%"></div>
+        <div class="skel-line skeleton" style="width:45%"></div>
+        <div class="skel-line skeleton" style="width:85%; margin-top:18px"></div>
+        <div class="skel-line skeleton" style="width:100%; height:40px; margin-top:18px; border-radius:12px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>© 2025 Viora · All nutritionists are certified professionals</footer>
+
+<script>
+let allNutritionists = [];
+
+const specialties = [
+  "Weight Management", "Sports Nutrition", "Clinical Dietitian",
+  "Gut Health Expert", "Plant-Based Nutrition", "Pediatric Nutrition"
+];
+const bios = [
+  "Passionate about helping clients achieve sustainable health goals through personalised meal planning.",
+  "Specialist in performance nutrition with a focus on body composition and energy optimisation.",
+  "Evidence-based approach to nutrition therapy for chronic conditions and gut health.",
+  "Dedicated to making healthy eating enjoyable, practical, and long-lasting.",
+  "Expert in plant-based diets and micronutrient optimisation for vibrant living.",
+  "Helping families build healthy habits from an early age through fun, balanced nutrition."
+];
+
+function getInitials(name = "") {
+  return name.split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2) || "?";
+}
+
+function renderCards(list) {
   const container = document.getElementById("nutritionistsList");
   container.innerHTML = "";
 
-  data.forEach(n => {
-    container.innerHTML += `
-      <div class="nutritionist-card">
-        <div class="nutritionist-avatar">
-          <i class="bi bi-person-fill"></i>
+  document.getElementById("countBadge").textContent = list.length;
+  document.getElementById("statCount").textContent  = allNutritionists.length;
+
+  if (!list.length) {
+    container.innerHTML = `
+      <div class="state-msg">
+        <i class="bi bi-search"></i>
+        <p>No nutritionists found matching your search.</p>
+      </div>`;
+    return;
+  }
+
+  list.forEach((n, i) => {
+    const specialty = n.specialty || specialties[i % specialties.length];
+    const bio       = n.bio       || bios[i % bios.length];
+    const delay     = (i % 9) * 60;
+
+    const card = document.createElement("div");
+    card.className = "n-card";
+    card.style.animationDelay = delay + "ms";
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="avatar">${getInitials(n.fullName)}</div>
+        <div class="card-top-info">
+          <h3>${n.fullName}</h3>
+          <span class="tag">${specialty}</span>
         </div>
-
-        <div class="nutritionist-name">${n.fullName}</div>
-
-        <div class="nutritionist-specialty">
-          ${n.specialty || "Nutritionist"}
+      </div>
+      <div class="card-body">
+        <div class="stars">
+          <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+          <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+          <i class="bi bi-star-fill"></i>
+          <span>(5.0)</span>
         </div>
-
-        <div class="nutritionist-rating">
-          ⭐⭐⭐⭐⭐ (5.0)
+        <div class="card-meta">
+          <span class="chip"><i class="bi bi-patch-check"></i> Certified</span>
+          <span class="chip"><i class="bi bi-camera-video"></i> Online</span>
+          <span class="chip"><i class="bi bi-translate"></i> EN / AR</span>
         </div>
-
-        <div class="nutritionist-info">
-          Certified nutrition expert
-        </div>
-
-        <button class="btn-primary-large"
-           onclick="goToBooking('${n._id}')">
-          Book Consultation
+        <p class="card-desc">${bio}</p>
+        <button class="book-btn" onclick="goToBooking('${n._id}')">
+          <i class="bi bi-calendar-plus"></i> Book Consultation
         </button>
       </div>
     `;
+    container.appendChild(card);
   });
 }
 
-// تحويل لصفحة الحجز
-function goToBooking(nutritionistId) {
-  localStorage.setItem("selectedNutritionist", nutritionistId);
-   console.log("Saved:", nutritionistId);
+function filterCards() {
+  const q = document.getElementById("searchInput").value.toLowerCase().trim();
+  renderCards(q ? allNutritionists.filter(n => n.fullName.toLowerCase().includes(q)) : allNutritionists);
+}
+
+function goToBooking(id) {
+  localStorage.setItem("selectedNutritionist", id);
   window.location.href = "book.html";
 }
 
+async function loadNutritionists() {
+  try {
+    const res = await fetch("http://localhost:5000/api/nutritionists");
+    allNutritionists = await res.json();
+    renderCards(allNutritionists);
+  } catch {
+    document.getElementById("nutritionistsList").innerHTML = `
+      <div class="state-msg">
+        <i class="bi bi-wifi-off"></i>
+        <p>Could not connect to the server. Please try again.</p>
+      </div>`;
+  }
+}
+
 loadNutritionists();
-
 </script>
-
+</body>
 </html>

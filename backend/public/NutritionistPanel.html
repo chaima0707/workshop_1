@@ -83,6 +83,16 @@
       background: #f0f0f0; border: none; border-radius: 50%;
       width: 30px; height: 30px; cursor: pointer; font-size: 16px;
     }
+    .msg-contact-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px; border-radius: 10px;
+      cursor: pointer; transition: background 0.15s;
+      border: 1px solid #f0f0f0; margin-bottom: 8px;
+    }
+    .msg-contact-row:hover { background: #f0faf4; border-color: #c3e6cb; }
+    .msg-contact-preview { font-size: 13px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .msg-unread { background: #2d6a4f; color: white; border-radius: 50%; width: 20px; height: 20px;
+      font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -92,7 +102,7 @@
 <nav class="navbar-enhanced">
   <div class="nav-container">
     <a href="/" class="logo-modern">
-      <i class="bi bi-heart-pulse-fill"></i> NutriAI
+      <i class="bi bi-heart-pulse-fill"></i> Viora
     </a>
     <ul class="auth-links">
       <li>
@@ -119,6 +129,12 @@
           <li><a href="#consultations"><i class="bi bi-calendar-check me-2"></i>Consultations</a></li>
           <li><a href="#plans"><i class="bi bi-journal-text me-2"></i>Plans</a></li>
           <li><a href="#myblogs"><i class="bi bi-newspaper me-2"></i>My Blogs</a></li>
+          <li>
+            <a href="#messages">
+              <i class="bi bi-chat-dots-fill me-2"></i>Messages
+              <span id="unreadBadge" class="badge bg-danger ms-auto" style="display:none;"></span>
+            </a>
+          </li>
         </ul>
       </div>
     </div>
@@ -176,6 +192,18 @@
         </div>
         <div id="myBlogsList"><div class="empty-state">Loading blogs...</div></div>
       </div>
+      <!-- MESSAGES -->
+      <div id="messages" class="panel-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3><i class="bi bi-chat-dots-fill me-2 text-primary"></i>Messages</h3>
+          <a href="chatt.html" class="btn btn-sm btn-success">
+            <i class="bi bi-arrow-up-right-square me-1"></i> Open Full Chat
+          </a>
+        </div>
+        <div id="messageContactsList">
+          <div class="empty-state">Loading conversations...</div>
+        </div>
+      </div>
 
     </div>
   </div>
@@ -215,12 +243,11 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 
+
 const user = JSON.parse(localStorage.getItem("user"));
-if (!user) { window.location.href = "login.html"; }
-else if (user.role !== "nutritionist") {
-  if (user.role === "user") window.location.href = "UserDashboard.html";
-  else if (user.role === "admin") window.location.href = "AdminDashboard.html";
-  else window.location.href = "login.html";
+if (!user || user.role !== "nutritionist") {
+    localStorage.clear();
+    window.location.href = "login.html";
 }
 
 const nutritionistId = user._id;
@@ -319,27 +346,62 @@ async function loadPatients() {
     const select    = document.getElementById("patientSelect");
     container.innerHTML = "";
     select.innerHTML = `<option value="">-- Choose a patient --</option>`;
+
     if (!data || data.length === 0) {
       container.innerHTML = `<div class="empty-state">No patients yet.</div>`;
       return;
     }
+
     const unique = [...new Map(data.map(b => [b.userId, b])).values()];
-    unique.forEach(b => {
+
+    // نجيب معلومات كل مريض (healthStatus + goal)
+    const usersInfo = await Promise.all(
+      unique.map(b =>
+        fetch(`http://localhost:5000/api/users/${b.userId}/health-info`)
+          .then(r => r.ok ? r.json() : null)
+          .catch(() => null)
+      )
+    );
+
+    const goalLabels = {
+      lose_weight:     "🔥 Lose Weight",
+      gain_weight:     "💪 Gain Weight",
+      maintain_weight: "⚖️ Maintain Weight",
+      build_muscle:    "🏋️ Build Muscle",
+      improve_fitness: "🏃 Improve Fitness",
+      eat_healthier:   "🥗 Eat Healthier"
+    };
+
+    unique.forEach((b, i) => {
+      const info         = usersInfo[i];
+      const healthStatus = info?.healthStatus || "—";
+      const goal         = goalLabels[info?.goal] || info?.goal || "—";
+
       container.innerHTML += `
-        <div class="card p-2 mb-2 d-flex flex-row align-items-center gap-3">
+        <div class="card p-3 mb-2 d-flex flex-row align-items-start gap-3">
           <div class="patient-avatar">${getInitials(b.userName)}</div>
-          <div>
-            <strong>${b.userName}</strong><br>
-            <small class="text-muted">📅 ${b.date} ⏰ ${b.time}</small><br>
+          <div style="flex:1;">
+            <strong style="font-size:15px;">${b.userName}</strong><br>
+            <small class="text-muted">📅 ${b.date} &nbsp;⏰ ${b.time}</small><br>
             <span class="badge ${
               b.status === "accepted" ? "bg-success" :
               b.status === "rejected" ? "bg-danger"  : "bg-warning text-dark"
-            }">${b.status || "pending"}</span>
+            } mt-1">${b.status || "pending"}</span>
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+              <span style="background:#e8f1e4;color:#2d4a23;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;">
+                🏥 ${healthStatus}
+              </span>
+              <span style="background:#dbeafe;color:#1e40af;font-size:12px;font-weight:600;padding:4px 12px;border-radius:20px;">
+                🎯 ${goal}
+              </span>
+            </div>
           </div>
         </div>
       `;
+
       select.innerHTML += `<option value="${b.userId}">${b.userName}</option>`;
     });
+
   } catch (err) {
     document.getElementById("patientsList").innerHTML =
       `<div class="empty-state text-danger">Failed to load patients.</div>`;
@@ -565,12 +627,48 @@ async function loadMyBlogs() {
       `<div class="empty-state text-danger">Failed to load blogs.</div>`;
   }
 }
+async function loadMessageContacts() {
+  try {
+    const res = await fetch(`http://localhost:5000/api/chats/contacts/${nutritionistId}`);
+    const contacts = await res.json();
+    const container = document.getElementById("messageContactsList");
+ 
+    if (!contacts || contacts.length === 0) {
+      container.innerHTML = `<div class="empty-state">No messages yet.</div>`;
+      return;
+    }
+ 
+    // Show unread badge in sidebar
+    const totalUnread = contacts.reduce((s, c) => s + (c.unread || 0), 0);
+    const badge = document.getElementById("unreadBadge");
+    if (totalUnread > 0) {
+      badge.textContent = totalUnread;
+      badge.style.display = "inline-flex";
+    }
+ 
+    container.innerHTML = contacts.map(c => `
+      <div class="msg-contact-row"
+        onclick="window.location.href='Chatt.html?partnerId=${c.partnerId}&partnerName=${encodeURIComponent(c.partnerName)}'">
+        <div class="patient-avatar">${getInitials(c.partnerName)}</div>
+        <div style="flex:1; min-width:0;">
+          <strong style="font-size:14px;">${c.partnerName}</strong>
+          <div class="msg-contact-preview">${c.lastMessage || 'No messages yet'}</div>
+        </div>
+        ${c.unread > 0 ? `<div class="msg-unread">${c.unread}</div>` : ''}
+      </div>
+    `).join("");
+  } catch (err) {
+    document.getElementById("messageContactsList").innerHTML =
+      `<div class="empty-state text-danger">Failed to load messages.</div>`;
+  }
+}
 
 // INIT
 loadMyBookings();
 loadPatients();
 loadMyPlans();
 loadMyBlogs();
+loadMessageContacts();
 </script>
 </body>
 </html>

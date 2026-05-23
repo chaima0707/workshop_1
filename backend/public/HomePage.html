@@ -456,19 +456,303 @@
             .sp-banner { flex-direction: column; align-items: flex-start; }
             .sp-discount-badge { margin-left: 0; }
         }
+.purchase-modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 9999;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.purchase-modal-overlay.active { display: flex; }
+.purchase-modal-box {
+  background: white;
+  border-radius: 16px;
+  padding: 28px;
+  width: 90%;
+  max-width: 420px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  animation: modalPop 0.25s ease;
+}
+@keyframes modalPop {
+  from { opacity:0; transform: scale(0.95) translateY(10px); }
+  to   { opacity:1; transform: scale(1) translateY(0); }
+}
+.plan-modal-header {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 20px;
+}
+.plan-modal-icon {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+}
+.plan-modal-features {
+  background: #f8f9fa; border-radius: 10px;
+  padding: 14px; margin-bottom: 14px;
+}
+.plan-modal-feature-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: #555; margin-bottom: 6px;
+}
+.plan-modal-feature-item:last-child { margin-bottom: 0; }
+.plan-modal-feature-item span.check { color: #4A7337; font-size: 15px; }
+.plan-modal-info {
+  background: #e8f1e4; border-radius: 10px;
+  padding: 10px 14px; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: #2d4a23;
+}
+.plan-modal-pricing {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 16px;
+}
+.plan-modal-price-old {
+  font-size: 13px; color: #aaa; text-decoration: line-through;
+}
+.plan-modal-price-new {
+  font-size: 22px; font-weight: 700; color: #4A7337;
+}
+.plan-modal-discount {
+  background: #e8f1e4; color: #4A7337;
+  font-size: 12px; font-weight: 600;
+  padding: 3px 10px; border-radius: 20px;
+}
+.plan-modal-buttons {
+  display: flex; gap: 10px;
+}
+.plan-modal-btn-cancel {
+  flex: 1; padding: 11px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+  background: white; color: #666;
+  font-size: 14px; cursor: pointer;
+  transition: background 0.2s;
+}
+.plan-modal-btn-cancel:hover { background: #f0f0f0; }
+.plan-modal-btn-confirm {
+  flex: 2; padding: 11px;
+  border-radius: 10px; border: none;
+  background: #4A7337; color: white;
+  font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: background 0.2s;
+}
+.plan-modal-btn-confirm:hover { background: #2d4a23; }
+.plan-modal-btn-confirm:disabled {
+  background: #aaa; cursor: not-allowed;
+}
 
+#stories-section {
+  padding: 60px 20px;
+  background: #fff;
+  text-align: center;
+}
+
+#stories-section h2 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 6px;
+}
+
+/* الخط الأخضر تحت العنوان */
+#stories-section h2::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 3px;
+  background: #4A7337;
+  border-radius: 2px;
+  margin: 8px auto 30px;
+}
+
+#stories-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+/* ── Story Card ── */
+.story-card {
+  background: #fff;
+  padding: 20px;
+  border-radius: 14px;
+  border: 1px solid #e8e8e8;
+  box-shadow: none;
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s, transform .2s;
+}
+
+.story-card:hover {
+  border-color: #235e38;
+  transform: translateY(-3px);
+}
+
+/* الخط الأخضر فوق الكارت عند hover */
+.story-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: #4A7337;
+  border-radius: 14px 14px 0 0;
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+.story-card:hover::before { opacity: 1; }
+
+/* علامة الاقتباس ديكورية */
+.story-card::after {
+  content: '"';
+  position: absolute;
+  bottom: 6px; right: 14px;
+  font-size: 3rem;
+  color: #edf7f1;
+  line-height: 1;
+  pointer-events: none;
+  font-family: Georgia, serif;
+}
+
+.story-card h4 {
+  font-size: .92rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Avatar دائري */
+.story-card h4::before {
+  content: attr(data-initials);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: #4A7337;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.story-card .result {
+  display: inline-block;
+  background: #edf7f1;
+  border: 1px solid #b6dfc5;
+  color:#4A7337;
+  font-size: .75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+}
+
+.story-card p:not(.result) {
+  font-size: .85rem;
+  color: #666;
+  line-height: 1.65;
+  margin: 0;
+}
+
+/* ── Form ── */
+#story-form-card {
+  max-width: 520px;
+  margin: 0 auto;
+  background: #f4f9f6;
+  padding: 24px;
+  border-radius: 14px;
+  border: 1px solid #c8e2d2;
+  box-shadow: none;
+  text-align: left;
+}
+
+#story-form-card h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#story-form-card h3::before {
+  content: '';
+  display: inline-block;
+  width: 4px; height: 16px;
+  background: #4A7337;
+  border-radius: 2px;
+}
+
+#story-form-card input,
+#story-form-card textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 13px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid #dde8e3;
+  background: #fff;
+  font-size: .87rem;
+  color: #1a1a1a;
+  outline: none;
+  transition: border-color .2s;
+  font-family: inherit;
+}
+
+#story-form-card input:focus,
+#story-form-card textarea:focus {
+  border-color: #4A7337;
+}
+
+#story-form-card input::placeholder,
+#story-form-card textarea::placeholder {
+  color: #aaa;
+}
+
+#story-form-card button {
+  background: #4A7337;
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: .88rem;
+  font-weight: 600;
+  transition: background .2s, transform .15s;
+}
+
+#story-form-card button:hover { background: #4A7337; }
+#story-form-card button:active { transform: scale(.97); }
+
+#story-msg {
+  font-size: .82rem;
+  margin: 10px 0 0;
+}
+
+#story-msg.success { color:#4A7337; }
+#story-msg.error   { color: #c0392b; }
         </style>
 </head>
+
 <body>
     <!-- Enhanced Navigation -->
     <nav class="navbar-enhanced">
         <div class="nav-container">
             <a href="HomePage.html" class="logo-modern">
-                <i class="bi bi-heart-pulse-fill"></i> NutriAI
+                <i class="bi bi-heart-pulse-fill"></i> Viora
             </a>
             <ul class="nav-links">
                 <li><a href="HomePage.html" class="nav-link-animated">Home</a></li>
-                <li><a href="BecomeNutritionist.html" class="nav-link-animated">Become Nutritionist</a></li>
+               
                 <li><a href="#ai-feature" class="nav-link-animated">AI Analyzer</a></li>
                 <li><a href="Blog.html" class="nav-link-animated">Blog</a></li>
                 <li><a href="Chat.html" class="nav-link-animated">Contact</a></li>
@@ -514,7 +798,7 @@
         <section class="how-it-works" id="how-it-works">
             <div class="container-custom">
                 <div class="section-header">
-                    <h2>How <span class="text-gradient">NutriAI</span> Works</h2>
+                    <h2>How <span class="text-gradient">Viora</span> Works</h2>
                     <p>Simple, personalized, and backed by science</p>
                 </div>
                 <div class="steps-container">
@@ -527,7 +811,7 @@
                     <div class="step-arrow"><i class="bi bi-arrow-right"></i></div>
                     <div class="step">
                         <div class="step-number">02</div>
-                        <div class="step-icon"><i class="bi bi-video"></i></div>
+                        <div class="step-icon"><i class="bi bi-camera-video"></i></i></div>
                         <h3>Expert Consultation</h3>
                         <p>Book a video call with a certified nutritionist worldwide.</p>
                     </div>
@@ -608,7 +892,7 @@
             <div class="container-custom">
                 <div class="section-header">
                     <h2>Who Can Benefit?</h2>
-                    <p>NutriAI is designed for diverse health needs</p>
+                    <p>Viora is designed for diverse health needs</p>
                 </div>
                 <div class="users-grid">
                     <div class="user-card"><div class="user-icon"><i class="bi bi-graph-down"></i></div><h3>Weight Loss Resistance</h3><p>Struggling to lose weight despite dieting? We address underlying causes like hormonal imbalances and metabolic issues.</p></div>
@@ -624,284 +908,495 @@
         <!-- ══════════════════════════════════════════ -->
         <!-- SEASONAL PLANS SECTION                    -->
         <!-- ══════════════════════════════════════════ -->
-        <section class="seasonal-plans" id="seasonal-plans">
-            <div class="container-custom">
-                <div class="section-header">
-                    <span class="section-badge">🌙 Limited Time Offers</span>
-                    <h2>Special <span class="text-gradient">Seasonal Plans</span></h2>
-                    <p>Tailored nutrition programs for every season and occasion — at unbeatable prices</p>
+     <section class="seasonal-plans" id="seasonal-plans">
+    <div class="container-custom">
+        <div class="section-header">
+            <span class="section-badge">🌙 Limited Time Offers</span>
+            <h2>Special <span class="text-gradient">Seasonal Plans</span></h2>
+            <p>Tailored nutrition programs for every season and occasion — at unbeatable prices</p>
+        </div>
+
+        <!-- Season Tabs -->
+        <div class="season-tabs">
+            <button class="season-tab active" onclick="switchSeason('ramadan', this)">🌙 Ramadan</button>
+            <button class="season-tab" onclick="switchSeason('summer', this)">☀️ Summer</button>
+            <button class="season-tab" onclick="switchSeason('winter', this)">❄️ Winter</button>
+        </div>
+
+        <!-- ── RAMADAN PANEL ── -->
+        <div class="season-panel active" id="panel-ramadan">
+            <div class="season-banner">
+                <span class="season-banner-icon">🌙</span>
+                <div class="season-banner-text">
+                    <h4>Ramadan Nutrition Program — Limited Offer</h4>
+                    <p>Specially designed Suhoor & Iftar meal plans to keep you energized, hydrated and healthy throughout the holy month.</p>
+                </div>
+                <span class="season-banner-badge">Up to 50% OFF</span>
+            </div>
+            <div class="seasonal-grid">
+
+                <!-- Card 1 -->
+                <div class="seasonal-card">
+                    <span class="season-top-badge badge-ramadan">🌙 Ramadan</span>
+                    <div class="plan-season-icon icon-ramadan">🌙</div>
+                    <h3>Suhoor Starter</h3>
+                    <p class="plan-desc">Perfect for beginners — balanced Suhoor meals to keep you full and focused all day.</p>
+                    <ul class="plan-features-list">
+                        <li><i class="bi bi-check-circle-fill"></i> 7-day Suhoor meal plan</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Hydration & energy tips</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Portion control guide</li>
+                        <li><i class="bi bi-check-circle-fill"></i> PDF download included</li>
+                    </ul>
+                    <div class="plan-pricing">
+                        <div>
+                            <div class="price-original">2,000 DA</div>
+                            <div class="price-current">990 DA</div>
+                            <div class="price-period">one-time</div>
+                        </div>
+                        <div class="price-discount">-50%</div>
+                    </div>
+                    <a href="#" class="plan-btn plan-btn-outline"
+                       onclick="purchasePlan('Suhoor Starter',
+                         '7-day Suhoor meal plan with hydration and energy tips, portion control guide, and PDF download included.',
+                         '🌙 Ramadan', '990 DA'); return false;">
+                        Get Started
+                    </a>
                 </div>
 
-                <!-- Season Tabs -->
-                <div class="season-tabs">
-                    <button class="season-tab active" onclick="switchSeason('ramadan', this)">🌙 Ramadan</button>
-                    <button class="season-tab" onclick="switchSeason('summer', this)">☀️ Summer</button>
-                    <button class="season-tab" onclick="switchSeason('winter', this)">❄️ Winter</button>
+                <!-- Card 2 — Featured -->
+                <div class="seasonal-card featured">
+                    <span class="season-top-badge badge-popular">⭐ Most Popular</span>
+                    <div class="plan-season-icon icon-ramadan">🕌</div>
+                    <h3>Full Ramadan Plan</h3>
+                    <p class="plan-desc">Complete Suhoor + Iftar nutrition program with a certified nutritionist consultation.</p>
+                    <ul class="plan-features-list">
+                        <li><i class="bi bi-check-circle-fill"></i> 30-day complete meal plan</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Suhoor + Iftar + Snacks</li>
+                        <li><i class="bi bi-check-circle-fill"></i> 1 nutritionist consultation</li>
+                        <li><i class="bi bi-check-circle-fill"></i> AI calorie tracking access</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Weight management tips</li>
+                    </ul>
+                    <div class="plan-pricing">
+                        <div>
+                            <div class="price-original">5,000 DA</div>
+                            <div class="price-current">2,500 DA</div>
+                            <div class="price-period">full month</div>
+                        </div>
+                        <div class="price-discount">-50%</div>
+                    </div>
+                    <a href="#" class="plan-btn plan-btn-primary"
+                       onclick="purchasePlan('Full Ramadan Plan',
+                         '30-day complete Suhoor + Iftar + Snacks meal plan, 1 nutritionist consultation, AI calorie tracking access, and weight management tips.',
+                         '🌙 Ramadan', '2,500 DA'); return false;">
+                        Get This Plan
+                    </a>
                 </div>
 
-                <!-- ── RAMADAN PANEL ── -->
-                <div class="season-panel active" id="panel-ramadan">
-                    <div class="season-banner">
-                        <span class="season-banner-icon">🌙</span>
-                        <div class="season-banner-text">
-                            <h4>Ramadan Nutrition Program — Limited Offer</h4>
-                            <p>Specially designed Suhoor & Iftar meal plans to keep you energized, hydrated and healthy throughout the holy month.</p>
+                <!-- Card 3 -->
+                <div class="seasonal-card">
+                    <span class="season-top-badge badge-ramadan">🌙 Ramadan</span>
+                    <div class="plan-season-icon icon-ramadan">🥗</div>
+                    <h3>Iftar Detox</h3>
+                    <p class="plan-desc">Light, nutritious Iftar meals designed to detox your body and avoid post-fast bloating.</p>
+                    <ul class="plan-features-list">
+                        <li><i class="bi bi-check-circle-fill"></i> 30-day Iftar meal plan</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Anti-bloating recipes</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Digestive health guide</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Shopping list included</li>
+                    </ul>
+                    <div class="plan-pricing">
+                        <div>
+                            <div class="price-original">3,000 DA</div>
+                            <div class="price-current">1,490 DA</div>
+                            <div class="price-period">full month</div>
                         </div>
-                        <span class="season-banner-badge">Up to 50% OFF</span>
+                        <div class="price-discount">-50%</div>
                     </div>
-                    <div class="seasonal-grid">
-                        <!-- Card 1 -->
-                        <div class="seasonal-card">
-                            <span class="season-top-badge badge-ramadan">🌙 Ramadan</span>
-                            <div class="plan-season-icon icon-ramadan">🌙</div>
-                            <h3>Suhoor Starter</h3>
-                            <p class="plan-desc">Perfect for beginners — balanced Suhoor meals to keep you full and focused all day.</p>
-                            <ul class="plan-features-list">
-                                <li><i class="bi bi-check-circle-fill"></i> 7-day Suhoor meal plan</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Hydration & energy tips</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Portion control guide</li>
-                                <li><i class="bi bi-check-circle-fill"></i> PDF download included</li>
-                            </ul>
-                            <div class="plan-pricing">
-                                <div>
-                                    <div class="price-original">2,000 DA</div>
-                                    <div class="price-current">990 DA</div>
-                                    <div class="price-period">one-time</div>
-                                </div>
-                                <div class="price-discount">-50%</div>
-                            </div>
-                            <a href="signup.html" class="plan-btn plan-btn-outline">Get Started</a>
-                        </div>
-                        <!-- Card 2 — Featured -->
-                        <div class="seasonal-card featured">
-                            <span class="season-top-badge badge-popular">⭐ Most Popular</span>
-                            <div class="plan-season-icon icon-ramadan">🕌</div>
-                            <h3>Full Ramadan Plan</h3>
-                            <p class="plan-desc">Complete Suhoor + Iftar nutrition program with a certified nutritionist consultation.</p>
-                            <ul class="plan-features-list">
-                                <li><i class="bi bi-check-circle-fill"></i> 30-day complete meal plan</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Suhoor + Iftar + Snacks</li>
-                                <li><i class="bi bi-check-circle-fill"></i> 1 nutritionist consultation</li>
-                                <li><i class="bi bi-check-circle-fill"></i> AI calorie tracking access</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Weight management tips</li>
-                            </ul>
-                            <div class="plan-pricing">
-                                <div>
-                                    <div class="price-original">5,000 DA</div>
-                                    <div class="price-current">2,500 DA</div>
-                                    <div class="price-period">full month</div>
-                                </div>
-                                <div class="price-discount">-50%</div>
-                            </div>
-                            <a href="signup.html" class="plan-btn plan-btn-primary">Get This Plan</a>
-                        </div>
-                        <!-- Card 3 -->
-                        <div class="seasonal-card">
-                            <span class="season-top-badge badge-ramadan">🌙 Ramadan</span>
-                            <div class="plan-season-icon icon-ramadan">🥗</div>
-                            <h3>Iftar Detox</h3>
-                            <p class="plan-desc">Light, nutritious Iftar meals designed to detox your body and avoid post-fast bloating.</p>
-                            <ul class="plan-features-list">
-                                <li><i class="bi bi-check-circle-fill"></i> 30-day Iftar meal plan</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Anti-bloating recipes</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Digestive health guide</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Shopping list included</li>
-                            </ul>
-                            <div class="plan-pricing">
-                                <div>
-                                    <div class="price-original">3,000 DA</div>
-                                    <div class="price-current">1,490 DA</div>
-                                    <div class="price-period">full month</div>
-                                </div>
-                                <div class="price-discount">-50%</div>
-                            </div>
-                            <a href="signup.html" class="plan-btn plan-btn-outline">Get Started</a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ── SUMMER PANEL ── -->
-                <div class="season-panel" id="panel-summer">
-                    <div class="season-banner">
-                        <span class="season-banner-icon">☀️</span>
-                        <div class="season-banner-text">
-                            <h4>Summer Body Program — Seasonal Offer</h4>
-                            <p>Light, refreshing nutrition plans to keep you hydrated, lean, and energized all summer long.</p>
-                        </div>
-                        <span class="season-banner-badge">Up to 40% OFF</span>
-                    </div>
-                    <div class="seasonal-grid">
-                        <div class="seasonal-card">
-                            <span class="season-top-badge badge-summer">☀️ Summer</span>
-                            <div class="plan-season-icon icon-summer">🥤</div>
-                            <h3>Hydration & Detox</h3>
-                            <p class="plan-desc">Beat the heat with refreshing detox drinks, smoothies, and light meals designed for hot weather.</p>
-                            <ul class="plan-features-list">
-                                <li><i class="bi bi-check-circle-fill"></i> 14-day detox plan</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Infused water & smoothie recipes</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Hydration tracker</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Heat-friendly meal ideas</li>
-                            </ul>
-                            <div class="plan-pricing">
-                                <div>
-                                    <div class="price-original">2,500 DA</div>
-                                    <div class="price-current">1,490 DA</div>
-                                    <div class="price-period">2 weeks</div>
-                                </div>
-                                <div class="price-discount">-40%</div>
-                            </div>
-                            <a href="signup.html" class="plan-btn plan-btn-outline">Get Started</a>
-                        </div>
-                        <div class="seasonal-card featured">
-                            <span class="season-top-badge badge-popular">⭐ Best Value</span>
-                            <div class="plan-season-icon icon-summer">🏖️</div>
-                            <h3>Summer Body Plan</h3>
-                            <p class="plan-desc">Complete 30-day summer nutrition + workout nutrition guide to get lean and feel your best.</p>
-                            <ul class="plan-features-list">
-                                <li><i class="bi bi-check-circle-fill"></i> 30-day complete plan</li>
-                                <li><i class="bi bi-check-circle-fill"></i> 1 nutritionist consultation</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Pre & post-workout meals</li>
-                                <li><i class="bi bi-check-circle-fill"></i> AI meal tracking access</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Progress check-ins</li>
-                            </ul>
-                            <div class="plan-pricing">
-                                <div>
-                                    <div class="price-original">5,500 DA</div>
-                                    <div class="price-current">2,990 DA</div>
-                                    <div class="price-period">full month</div>
-                                </div>
-                                <div class="price-discount">-45%</div>
-                            </div>
-                            <a href="signup.html" class="plan-btn plan-btn-primary">Get This Plan</a>
-                        </div>
-                        <div class="seasonal-card">
-                            <span class="season-top-badge badge-summer">☀️ Summer</span>
-                            <div class="plan-season-icon icon-summer">🥗</div>
-                            <h3>Light & Fresh</h3>
-                            <p class="plan-desc">Salads, cold dishes, and refreshing recipes keeping you full without feeling heavy in the heat.</p>
-                            <ul class="plan-features-list">
-                                <li><i class="bi bi-check-circle-fill"></i> 30 quick fresh recipes</li>
-                                <li><i class="bi bi-check-circle-fill"></i> No-cook meal options</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Calorie-counted portions</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Weekly grocery list</li>
-                            </ul>
-                            <div class="plan-pricing">
-                                <div>
-                                    <div class="price-original">2,000 DA</div>
-                                    <div class="price-current">1,190 DA</div>
-                                    <div class="price-period">one-time</div>
-                                </div>
-                                <div class="price-discount">-40%</div>
-                            </div>
-                            <a href="signup.html" class="plan-btn plan-btn-outline">Get Started</a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ── WINTER PANEL ── -->
-                <div class="season-panel" id="panel-winter">
-                    <div class="season-banner">
-                        <span class="season-banner-icon">❄️</span>
-                        <div class="season-banner-text">
-                            <h4>Winter Wellness Program — Cold Season Offer</h4>
-                            <p>Warm, nourishing meal plans to boost your immunity, energy and mood during the cold months.</p>
-                        </div>
-                        <span class="season-banner-badge">Up to 35% OFF</span>
-                    </div>
-                    <div class="seasonal-grid">
-                        <div class="seasonal-card">
-                            <span class="season-top-badge badge-winter">❄️ Winter</span>
-                            <div class="plan-season-icon icon-winter">🍲</div>
-                            <h3>Immunity Boost</h3>
-                            <p class="plan-desc">Soups, stews, and immunity-boosting foods to protect you from cold-season illness.</p>
-                            <ul class="plan-features-list">
-                                <li><i class="bi bi-check-circle-fill"></i> 14-day immunity plan</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Vitamin C & zinc-rich meals</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Warming soup recipes</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Supplement guide</li>
-                            </ul>
-                            <div class="plan-pricing">
-                                <div>
-                                    <div class="price-original">2,200 DA</div>
-                                    <div class="price-current">1,390 DA</div>
-                                    <div class="price-period">2 weeks</div>
-                                </div>
-                                <div class="price-discount">-35%</div>
-                            </div>
-                            <a href="signup.html" class="plan-btn plan-btn-outline">Get Started</a>
-                        </div>
-                        <div class="seasonal-card featured">
-                            <span class="season-top-badge badge-popular">⭐ Most Popular</span>
-                            <div class="plan-season-icon icon-winter">🧣</div>
-                            <h3>Winter Wellness Plan</h3>
-                            <p class="plan-desc">Full month of warm, balanced nutrition to stay healthy, energized and comfortable all winter.</p>
-                            <ul class="plan-features-list">
-                                <li><i class="bi bi-check-circle-fill"></i> 30-day complete plan</li>
-                                <li><i class="bi bi-check-circle-fill"></i> 1 nutritionist consultation</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Comfort food alternatives</li>
-                                <li><i class="bi bi-check-circle-fill"></i> AI meal tracking access</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Mood & energy nutrition tips</li>
-                            </ul>
-                            <div class="plan-pricing">
-                                <div>
-                                    <div class="price-original">5,000 DA</div>
-                                    <div class="price-current">2,990 DA</div>
-                                    <div class="price-period">full month</div>
-                                </div>
-                                <div class="price-discount">-40%</div>
-                            </div>
-                            <a href="signup.html" class="plan-btn plan-btn-primary">Get This Plan</a>
-                        </div>
-                        <div class="seasonal-card">
-                            <span class="season-top-badge badge-winter">❄️ Winter</span>
-                            <div class="plan-season-icon icon-winter">🫖</div>
-                            <h3>Cozy & Balanced</h3>
-                            <p class="plan-desc">Hearty, nutritious winter comfort food that satisfies cravings without the extra calories.</p>
-                            <ul class="plan-features-list">
-                                <li><i class="bi bi-check-circle-fill"></i> 30 cozy healthy recipes</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Slow-cooker meal plans</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Calorie-smart comfort food</li>
-                                <li><i class="bi bi-check-circle-fill"></i> Weekly grocery list</li>
-                            </ul>
-                            <div class="plan-pricing">
-                                <div>
-                                    <div class="price-original">2,000 DA</div>
-                                    <div class="price-current">1,290 DA</div>
-                                    <div class="price-period">one-time</div>
-                                </div>
-                                <div class="price-discount">-35%</div>
-                            </div>
-                            <a href="signup.html" class="plan-btn plan-btn-outline">Get Started</a>
-                        </div>
-                    </div>
+                    <a href="#" class="plan-btn plan-btn-outline"
+                       onclick="purchasePlan('Iftar Detox',
+                         '30-day Iftar meal plan with anti-bloating recipes, digestive health guide, and shopping list included.',
+                         '🌙 Ramadan', '1,490 DA'); return false;">
+                        Get Started
+                    </a>
                 </div>
 
             </div>
-        </section>
-        <!-- END SEASONAL PLANS -->
+        </div>
 
-        <!-- Testimonials -->
-        <section class="testimonials" id="testimonials">
-            <div class="container-custom">
-                <div class="section-header">
-                    <h2>Success Stories</h2>
-                    <p>Real people, real transformations</p>
+        <!-- ── SUMMER PANEL ── -->
+        <div class="season-panel" id="panel-summer">
+            <div class="season-banner">
+                <span class="season-banner-icon">☀️</span>
+                <div class="season-banner-text">
+                    <h4>Summer Body Program — Seasonal Offer</h4>
+                    <p>Light, refreshing nutrition plans to keep you hydrated, lean, and energized all summer long.</p>
                 </div>
-                <div class="testimonial-card">
-                    <p id="testimonialText" class="testimonial-text" contenteditable="true">Click here to edit testimonial...</p>
-                    <div class="testimonial-author"><div class="author-avatar"></div></div>
-                    <button class="btn-modern" style="margin-top:15px;" onclick="publishTestimonial()">Publish</button>
-                    <button class="btn-modern" style="margin-top:15px;" onclick="removeTestimonial()">Remove</button>
-                    <p id="savedMsg" style="color:green;font-size:14px;margin-top:10px;"></p>
-                </div>
+                <span class="season-banner-badge">Up to 40% OFF</span>
             </div>
-        </section>
+            <div class="seasonal-grid">
 
+                <div class="seasonal-card">
+                    <span class="season-top-badge badge-summer">☀️ Summer</span>
+                    <div class="plan-season-icon icon-summer">🥤</div>
+                    <h3>Hydration & Detox</h3>
+                    <p class="plan-desc">Beat the heat with refreshing detox drinks, smoothies, and light meals designed for hot weather.</p>
+                    <ul class="plan-features-list">
+                        <li><i class="bi bi-check-circle-fill"></i> 14-day detox plan</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Infused water & smoothie recipes</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Hydration tracker</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Heat-friendly meal ideas</li>
+                    </ul>
+                    <div class="plan-pricing">
+                        <div>
+                            <div class="price-original">2,500 DA</div>
+                            <div class="price-current">1,490 DA</div>
+                            <div class="price-period">2 weeks</div>
+                        </div>
+                        <div class="price-discount">-40%</div>
+                    </div>
+                    <a href="#" class="plan-btn plan-btn-outline"
+                       onclick="purchasePlan('Hydration & Detox',
+                         '14-day detox plan with infused water and smoothie recipes, hydration tracker, and heat-friendly meal ideas.',
+                         '☀️ Summer', '1,490 DA'); return false;">
+                        Get Started
+                    </a>
+                </div>
+
+                <div class="seasonal-card featured">
+                    <span class="season-top-badge badge-popular">⭐ Best Value</span>
+                    <div class="plan-season-icon icon-summer">🏖️</div>
+                    <h3>Summer Body Plan</h3>
+                    <p class="plan-desc">Complete 30-day summer nutrition + workout nutrition guide to get lean and feel your best.</p>
+                    <ul class="plan-features-list">
+                        <li><i class="bi bi-check-circle-fill"></i> 30-day complete plan</li>
+                        <li><i class="bi bi-check-circle-fill"></i> 1 nutritionist consultation</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Pre & post-workout meals</li>
+                        <li><i class="bi bi-check-circle-fill"></i> AI meal tracking access</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Progress check-ins</li>
+                    </ul>
+                    <div class="plan-pricing">
+                        <div>
+                            <div class="price-original">5,500 DA</div>
+                            <div class="price-current">2,990 DA</div>
+                            <div class="price-period">full month</div>
+                        </div>
+                        <div class="price-discount">-45%</div>
+                    </div>
+                    <a href="#" class="plan-btn plan-btn-primary"
+                       onclick="purchasePlan('Summer Body Plan',
+                         '30-day complete plan with 1 nutritionist consultation, pre and post-workout meals, AI meal tracking access, and progress check-ins.',
+                         '☀️ Summer', '2,990 DA'); return false;">
+                        Get This Plan
+                    </a>
+                </div>
+
+                <div class="seasonal-card">
+                    <span class="season-top-badge badge-summer">☀️ Summer</span>
+                    <div class="plan-season-icon icon-summer">🥗</div>
+                    <h3>Light & Fresh</h3>
+                    <p class="plan-desc">Salads, cold dishes, and refreshing recipes keeping you full without feeling heavy in the heat.</p>
+                    <ul class="plan-features-list">
+                        <li><i class="bi bi-check-circle-fill"></i> 30 quick fresh recipes</li>
+                        <li><i class="bi bi-check-circle-fill"></i> No-cook meal options</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Calorie-counted portions</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Weekly grocery list</li>
+                    </ul>
+                    <div class="plan-pricing">
+                        <div>
+                            <div class="price-original">2,000 DA</div>
+                            <div class="price-current">1,190 DA</div>
+                            <div class="price-period">one-time</div>
+                        </div>
+                        <div class="price-discount">-40%</div>
+                    </div>
+                    <a href="#" class="plan-btn plan-btn-outline"
+                       onclick="purchasePlan('Light & Fresh',
+                         '30 quick fresh recipes with no-cook meal options, calorie-counted portions, and weekly grocery list.',
+                         '☀️ Summer', '1,190 DA'); return false;">
+                        Get Started
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ── WINTER PANEL ── -->
+        <div class="season-panel" id="panel-winter">
+            <div class="season-banner">
+                <span class="season-banner-icon">❄️</span>
+                <div class="season-banner-text">
+                    <h4>Winter Wellness Program — Cold Season Offer</h4>
+                    <p>Warm, nourishing meal plans to boost your immunity, energy and mood during the cold months.</p>
+                </div>
+                <span class="season-banner-badge">Up to 35% OFF</span>
+            </div>
+            <div class="seasonal-grid">
+
+                <div class="seasonal-card">
+                    <span class="season-top-badge badge-winter">❄️ Winter</span>
+                    <div class="plan-season-icon icon-winter">🍲</div>
+                    <h3>Immunity Boost</h3>
+                    <p class="plan-desc">Soups, stews, and immunity-boosting foods to protect you from cold-season illness.</p>
+                    <ul class="plan-features-list">
+                        <li><i class="bi bi-check-circle-fill"></i> 14-day immunity plan</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Vitamin C & zinc-rich meals</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Warming soup recipes</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Supplement guide</li>
+                    </ul>
+                    <div class="plan-pricing">
+                        <div>
+                            <div class="price-original">2,200 DA</div>
+                            <div class="price-current">1,390 DA</div>
+                            <div class="price-period">2 weeks</div>
+                        </div>
+                        <div class="price-discount">-35%</div>
+                    </div>
+                    <a href="#" class="plan-btn plan-btn-outline"
+                       onclick="purchasePlan('Immunity Boost',
+                         '14-day immunity plan with vitamin C and zinc-rich meals, warming soup recipes, and supplement guide.',
+                         '❄️ Winter', '1,390 DA'); return false;">
+                        Get Started
+                    </a>
+                </div>
+
+                <div class="seasonal-card featured">
+                    <span class="season-top-badge badge-popular">⭐ Most Popular</span>
+                    <div class="plan-season-icon icon-winter">🧣</div>
+                    <h3>Winter Wellness Plan</h3>
+                    <p class="plan-desc">Full month of warm, balanced nutrition to stay healthy, energized and comfortable all winter.</p>
+                    <ul class="plan-features-list">
+                        <li><i class="bi bi-check-circle-fill"></i> 30-day complete plan</li>
+                        <li><i class="bi bi-check-circle-fill"></i> 1 nutritionist consultation</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Comfort food alternatives</li>
+                        <li><i class="bi bi-check-circle-fill"></i> AI meal tracking access</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Mood & energy nutrition tips</li>
+                    </ul>
+                    <div class="plan-pricing">
+                        <div>
+                            <div class="price-original">5,000 DA</div>
+                            <div class="price-current">2,990 DA</div>
+                            <div class="price-period">full month</div>
+                        </div>
+                        <div class="price-discount">-40%</div>
+                    </div>
+                    <a href="#" class="plan-btn plan-btn-primary"
+                       onclick="purchasePlan('Winter Wellness Plan',
+                         '30-day complete plan with 1 nutritionist consultation, comfort food alternatives, AI meal tracking access, and mood and energy nutrition tips.',
+                         '❄️ Winter', '2,990 DA'); return false;">
+                        Get This Plan
+                    </a>
+                </div>
+
+                <div class="seasonal-card">
+                    <span class="season-top-badge badge-winter">❄️ Winter</span>
+                    <div class="plan-season-icon icon-winter">🫖</div>
+                    <h3>Cozy & Balanced</h3>
+                    <p class="plan-desc">Hearty, nutritious winter comfort food that satisfies cravings without the extra calories.</p>
+                    <ul class="plan-features-list">
+                        <li><i class="bi bi-check-circle-fill"></i> 30 cozy healthy recipes</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Slow-cooker meal plans</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Calorie-smart comfort food</li>
+                        <li><i class="bi bi-check-circle-fill"></i> Weekly grocery list</li>
+                    </ul>
+                    <div class="plan-pricing">
+                        <div>
+                            <div class="price-original">2,000 DA</div>
+                            <div class="price-current">1,290 DA</div>
+                            <div class="price-period">one-time</div>
+                        </div>
+                        <div class="price-discount">-35%</div>
+                    </div>
+                    <a href="#" class="plan-btn plan-btn-outline"
+                       onclick="purchasePlan('Cozy & Balanced',
+                         '30 cozy healthy recipes with slow-cooker meal plans, calorie-smart comfort food, and weekly grocery list.',
+                         '❄️ Winter', '1,290 DA'); return false;">
+                        Get Started
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</section>
+<!-- END SEASONAL PLANS -->
+
+<!-- TOAST -->
+<div id="homepageToast" style="
+    display: none;
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: #198754;
+    color: white;
+    padding: 14px 22px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    z-index: 9999;
+    max-width: 320px;
+"></div>
+
+<script>
+async function purchasePlan(planName, planDescription, season, price) {
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    // مش مسجل — روح للـ signup
+    if (!user) {
+        alert("Please sign up or log in first to get this plan!");
+        window.location.href = "signup.html";
+        return;
+    }
+
+    // مختص أو admin — ما يقدروش يشتروا
+    if (user.role !== "user") {
+        showHomepageToast("❌ Only users can purchase plans.", "#dc3545");
+        return;
+    }
+
+    // تأكيد
+    const confirmed = confirm(
+        `Get "${planName}" for ${price}?\n\nThis plan will appear in your Dashboard under Diet Plans.`
+    );
+    if (!confirmed) return;
+
+    try {
+        const res = await fetch("http://localhost:5000/api/seasonal-plans/purchase", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                userId:          user._id,
+                planName,
+                planDescription,
+                season,
+                price
+            })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+            showHomepageToast(`✅ "${planName}" added to your Diet Plans!`, "#198754");
+        } else {
+            showHomepageToast(data.message || "Something went wrong", "#dc3545");
+        }
+
+    } catch (err) {
+        console.error(err);
+        showHomepageToast("❌ Server error. Please try again.", "#dc3545");
+    }
+}
+
+function showHomepageToast(msg, color) {
+    const toast = document.getElementById("homepageToast");
+    toast.textContent = msg;
+    toast.style.background = color || "#198754";
+    toast.style.display = "block";
+    setTimeout(() => { toast.style.display = "none"; }, 3500);
+}
+</script>
+<!-- SUCCESS STORIES SECTION — الصفحة الرئيسية -->
+<section id="stories-section">
+  <h2>Success Stories</h2>
+
+  <!-- عرض التعليقات المقبولة -->
+  <div id="stories-grid"></div>
+
+  <!-- فورم إضافة تعليق -->
+  <div id="story-form-card">
+    <h3>Share Your Story</h3>
+    <input type="text" id="story-name" placeholder="Your name" />
+    <input type="text" id="story-result" placeholder="Your result (e.g. Lost 10kg in 2 months)" />
+    <textarea id="story-content" rows="4" placeholder="Tell us your experience..."></textarea>
+    <button onclick="submitStory()">Send for Review</button>
+    <p id="story-msg"></p>
+  </div>
+  <script>
+    // =======================
+// SUCCESS STORIES
+// =======================
+
+// تحميل القصص المقبولة
+async function loadStories() {
+  try {
+    const res = await fetch("http://localhost:5000/api/stories");
+    const stories = await res.json();
+
+    const grid = document.getElementById("stories-grid");
+    grid.innerHTML = "";
+
+    stories.forEach((story) => {
+      grid.innerHTML += `
+        <div class="story-card">
+          <h3>${story.name}</h3>
+          <h4>${story.result}</h4>
+          <p>${story.content}</p>
+        </div>
+      `;
+    });
+  } catch (err) {
+    console.log(err);
+  }
+}
+
+// إرسال القصة للأدمن
+async function submitStory() {
+  const name = document.getElementById("story-name").value;
+  const result = document.getElementById("story-result").value;
+  const content = document.getElementById("story-content").value;
+  const msg = document.getElementById("story-msg");
+
+  if (!name || !result || !content) {
+    msg.innerText = "Please fill all fields";
+    msg.style.color = "red";
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:5000/api/stories", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name,
+        result,
+        content,
+      }),
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      msg.innerText = "Story sent successfully!";
+      msg.style.color = "green";
+
+      document.getElementById("story-name").value = "";
+      document.getElementById("story-result").value = "";
+      document.getElementById("story-content").value = "";
+    } else {
+      msg.innerText = data.message;
+      msg.style.color = "red";
+    }
+  } catch (err) {
+    console.log(err);
+    msg.innerText = "Server error";
+    msg.style.color = "red";
+  }
+}
+
+// تحميل القصص عند فتح الصفحة
+loadStories();
+  </script>
+
+
+     
 
         <!-- Features Highlight -->
         <section class="features-highlight">
             <div class="container-custom">
-                <div class="section-header"><h2>Why Choose NutriAI?</h2></div>
+                <div class="section-header"><h2>Why Choose Viora?</h2></div>
                 <div class="features-highlight-grid">
                     <div class="feature-highlight-card"><div class="feature-highlight-icon"><i class="bi bi-shield-check"></i></div><h3>Certified Experts</h3><p>All nutritionists are board-certified and experienced in managing complex health conditions.</p></div>
                     <div class="feature-highlight-card"><div class="feature-highlight-icon"><i class="bi bi-globe"></i></div><h3>Global Access</h3><p>Connect with world-class nutritionists worldwide via secure video consultations.</p></div>
@@ -913,17 +1408,7 @@
             </div>
         </section>
 
-        <!-- Final CTA -->
-        <section class="final-cta">
-            <div class="cta-content">
-                <h2>Ready to Transform Your Health?</h2>
-                <p></p>
-                <div class="cta-buttons">
-                    <a href="signup.html" class="btn-cta-primary">Start Free Consultation</a>
-                    <a href="#" class="btn-cta-secondary">Schedule a Call</a>
-                </div>
-            </div>
-        </section>
+       
     </main>
 
     <!-- Footer -->
@@ -931,7 +1416,7 @@
         <div class="footer-container">
             <div class="footer-grid">
                 <div class="footer-section">
-                    <h3 class="footer-logo"><i class="bi bi-heart-pulse-fill"></i> NutriAI</h3>
+                    <h3 class="footer-logo"><i class="bi bi-heart-pulse-fill"></i> Viora</h3>
                     <p>Transforming lives through personalized nutrition and AI-powered health solutions.</p>
                     <div class="social-links">
                         <a href="#"><i class="bi bi-facebook"></i></a>
@@ -969,16 +1454,17 @@
                 </div>
                 <div class="footer-section">
                     <h4>Contact & Support</h4>
-                    <p><i class="bi bi-envelope"></i> support@nutriai.com</p>
-                    <p><i class="bi bi-telephone"></i> +1 (800) NUTRIAI</p>
+                    <p><i class="bi bi-envelope"></i> support@viora.com</p>
+                    <p><i class="bi bi-telephone"></i> +1 (800) VIORA</p>
                     <p><i class="bi bi-geo-alt"></i> Global Support Center</p>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 NutriAI. All rights reserved. | Designed for Health & Wellness</p>
+                <p>&copy; 2026 Viora. All rights reserved. | Designed for Health & Wellness</p>
             </div>
         </div>
     </footer>
+
 
     <script>
         // ── Special Plans Tab Switcher ──
@@ -1023,6 +1509,332 @@
             }
             document.getElementById("storyContent").value = "";
         }
+        async function purchasePlan(planName, planDescription, season, price) {
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  // إذا مش مسجل — وجهو للـ signup
+  if (!user) {
+    alert("Please sign up or log in first to get this plan!");
+    window.location.href = "signup.html";
+    return;
+  }
+
+  // تأكيد
+  const confirmed = confirm(
+    `Get "${planName}" for ${price}?\n\nThis plan will appear in your Dashboard under Diet Plans.`
+  );
+  if (!confirmed) return;
+
+  try {
+    const res = await fetch("http://localhost:5000/api/seasonal-plans/purchase", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId:          user._id,
+        planName,
+        planDescription,
+        season,
+        price
+      })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      // ✅ toast بدل alert
+      showHomepageToast(`✅ "${planName}" added to your Diet Plans!`);
+    } else {
+      alert(data.message || "Something went wrong");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Server error. Please try again.");
+  }
+}
+
+function showHomepageToast(msg) {
+  // إذا ما عندكش toast في HomePage — نزيدو ديناميكيا
+  let toast = document.getElementById("homepageToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "homepageToast";
+    toast.style.cssText = `
+      position: fixed; bottom: 24px; right: 24px;
+      background: #198754; color: white;
+      padding: 14px 22px; border-radius: 10px;
+      font-size: 15px; font-weight: 500;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      z-index: 9999; display: none; max-width: 320px;
+    `;
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.display = "block";
+  setTimeout(() => { toast.style.display = "none"; }, 3500);
+}
     </script>
+    <!-- PURCHASE MODAL -->
+<div class="purchase-modal-overlay" id="purchaseModal">
+  <div class="purchase-modal-box">
+
+    <div class="plan-modal-header">
+      <div class="plan-modal-icon" id="modalIcon" style="background:#e8f1e4;">🌙</div>
+      <div>
+        <p style="margin:0; font-size:11px; color:#888; text-transform:uppercase; letter-spacing:0.05em;" id="modalSeason">Ramadan Plan</p>
+        <p style="margin:0; font-size:18px; font-weight:700; color:#222;" id="modalTitle">Plan Name</p>
+      </div>
+    </div>
+
+    <div class="plan-modal-features" id="modalFeatures"></div>
+
+    <div class="plan-modal-pricing">
+      <div>
+        <div class="plan-modal-price-old" id="modalOldPrice"></div>
+        <div class="plan-modal-price-new" id="modalNewPrice">990 DA</div>
+      </div>
+      <div class="plan-modal-discount" id="modalDiscount">-50%</div>
+    </div>
+
+    <div class="plan-modal-info">
+      📋 This plan will appear in your <strong>Diet Plans</strong> dashboard immediately.
+    </div>
+
+    <div class="plan-modal-buttons">
+      <button class="plan-modal-btn-cancel" onclick="closePurchaseModal()">Cancel</button>
+      <button class="plan-modal-btn-confirm" id="confirmBtn" onclick="confirmPurchase()">
+        Confirm Purchase
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- SUCCESS TOAST -->
+<div id="purchaseToast" style="
+  display:none; position:fixed; bottom:24px; right:24px;
+  background:#4A7337; color:white; padding:14px 20px;
+  border-radius:12px; font-size:14px; font-weight:500;
+  box-shadow:0 4px 20px rgba(0,0,0,0.2); z-index:99999;
+  max-width:300px;
+"></div>
+<script>
+// بيانات كل plan
+const plansData = {
+  "Suhoor Starter": {
+    icon: "🌙", season: "🌙 Ramadan", iconBg: "#e8f1e4",
+    oldPrice: "2,000 DA", newPrice: "990 DA", discount: "-50%",
+    features: ["7-day Suhoor meal plan","Hydration & energy tips","Portion control guide","PDF download included"],
+    description: "7-day Suhoor meal plan with hydration tips, portion control guide, and PDF download."
+  },
+  "Full Ramadan Plan": {
+    icon: "🕌", season: "🌙 Ramadan", iconBg: "#e8f1e4",
+    oldPrice: "5,000 DA", newPrice: "2,500 DA", discount: "-50%",
+    features: ["30-day complete meal plan","Suhoor + Iftar + Snacks","1 nutritionist consultation","AI calorie tracking","Weight management tips"],
+    description: "30-day complete Suhoor + Iftar + Snacks plan with nutritionist consultation and AI tracking."
+  },
+  "Iftar Detox": {
+    icon: "🥗", season: "🌙 Ramadan", iconBg: "#e8f1e4",
+    oldPrice: "3,000 DA", newPrice: "1,490 DA", discount: "-50%",
+    features: ["30-day Iftar meal plan","Anti-bloating recipes","Digestive health guide","Shopping list included"],
+    description: "30-day Iftar meal plan with anti-bloating recipes and digestive health guide."
+  },
+  "Hydration & Detox": {
+    icon: "🥤", season: "☀️ Summer", iconBg: "#fff8e1",
+    oldPrice: "2,500 DA", newPrice: "1,490 DA", discount: "-40%",
+    features: ["14-day detox plan","Infused water & smoothie recipes","Hydration tracker","Heat-friendly meal ideas"],
+    description: "14-day detox plan with smoothie recipes and hydration tracker."
+  },
+  "Summer Body Plan": {
+    icon: "🏖️", season: "☀️ Summer", iconBg: "#fff8e1",
+    oldPrice: "5,500 DA", newPrice: "2,990 DA", discount: "-45%",
+    features: ["30-day complete plan","1 nutritionist consultation","Pre & post-workout meals","AI meal tracking","Progress check-ins"],
+   description: `Goaled 30-day plan for:
+
+Fat loss + muscle tone + body shaping
+
+Daily Structure:
+
+Breakfast (High Energy)
+- Eggs + whole grain bread + avocado
+OR oats + banana + peanut butter
+
+Pre-Workout Meal
+- Banana + coffee
+OR yogurt + honey
+
+Post-Workout Meal
+- Chicken breast + rice + vegetables
+OR tuna + potatoes + salad
+
+Lunch
+- Lean protein (chicken, fish, beef)
+- Complex carbs (rice, quinoa, potatoes)
+- Vegetables
+
+Dinner (Light)
+- Salad + eggs OR fish + vegetables
+- Yogurt if needed
+
+Weekly Rules:
+- 3–5 workouts per week
+- High protein intake daily
+- Drink 2–3L water
+- Avoid sugar and fried food`
+  },
+  "Light & Fresh": {
+    icon: "🥗", season: "☀️ Summer", iconBg: "#fff8e1",
+    oldPrice: "2,000 DA", newPrice: "1,190 DA", discount: "-40%",
+    features: ["30 quick fresh recipes","No-cook meal options","Calorie-counted portions","Weekly grocery list"],
+    description: `Goal:
+
+Light eating + easy digestion + low calories lifestyle
+
+Daily Structure
+
+Breakfast (Light)
+- Yogurt + fruits
+OR smoothie (banana + milk + oats)
+
+Lunch (Simple Meals)
+- Chicken salad (no heavy sauces)
+OR tuna salad
+OR boiled eggs + vegetables
+
+Dinner (Very Light)
+- Vegetable soup
+OR salad only
+OR yogurt + nuts
+
+Quick Meals Included
+- Wraps with chicken + veggies
+- Rice bowls with tuna
+- No-cook salads
+
+Rules
+- 2L water daily
+- No fried food
+- Reduce sugar
+- Eat small portions`
+  },
+  "Immunity Boost": {
+    icon: "🍲", season: "❄️ Winter", iconBg: "#e3f2fd",
+    oldPrice: "2,200 DA", newPrice: "1,390 DA", discount: "-35%",
+    features: ["14-day immunity plan","Vitamin C & zinc-rich meals","Warming soup recipes","Supplement guide"],
+    description: "14-day immunity plan with vitamin C meals and warming soup recipes."
+  },
+  "Winter Wellness Plan": {
+    icon: "🧣", season: "❄️ Winter", iconBg: "#e3f2fd",
+    oldPrice: "5,000 DA", newPrice: "2,990 DA", discount: "-40%",
+    features: ["30-day complete plan","1 nutritionist consultation","Comfort food alternatives","AI meal tracking","Mood & energy tips"],
+    description: "30-day winter plan with nutritionist consultation and comfort food alternatives."
+  },
+  "Cozy & Balanced": {
+    icon: "🫖", season: "❄️ Winter", iconBg: "#e3f2fd",
+    oldPrice: "2,000 DA", newPrice: "1,290 DA", discount: "-35%",
+    features: ["30 cozy healthy recipes","Slow-cooker meal plans","Calorie-smart comfort food","Weekly grocery list"],
+    description: "30 cozy healthy recipes with slow-cooker plans and calorie-smart comfort food."
+  }
+};
+
+let currentPlan = null;
+
+function purchasePlan(planName) {
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  if (!user) {
+    window.location.href = "signup.html";
+    return;
+  }
+  if (user.role !== "user") {
+    showPurchaseToast("Only users can purchase plans.", "#dc3545");
+    return;
+  }
+
+  const plan = plansData[planName];
+  if (!plan) return;
+
+  currentPlan = { planName, ...plan, userId: user._id };
+
+  // ملأ الـ modal
+  document.getElementById("modalIcon").textContent    = plan.icon;
+  document.getElementById("modalIcon").style.background = plan.iconBg;
+  document.getElementById("modalSeason").textContent  = plan.season;
+  document.getElementById("modalTitle").textContent   = planName;
+  document.getElementById("modalOldPrice").textContent = plan.oldPrice;
+  document.getElementById("modalNewPrice").textContent = plan.newPrice;
+  document.getElementById("modalDiscount").textContent = plan.discount;
+  document.getElementById("confirmBtn").textContent   = `Confirm — ${plan.newPrice}`;
+
+  const featuresHtml = plan.features.map(f =>
+    `<div class="plan-modal-feature-item">
+      <span class="check">✓</span> ${f}
+    </div>`
+  ).join("");
+  document.getElementById("modalFeatures").innerHTML = featuresHtml;
+
+  document.getElementById("purchaseModal").classList.add("active");
+}
+
+function closePurchaseModal() {
+  document.getElementById("purchaseModal").classList.remove("active");
+  currentPlan = null;
+}
+async function confirmPurchase() {
+  if (!currentPlan) return;
+
+  const btn = document.getElementById("confirmBtn");
+  btn.disabled = true;
+  btn.textContent = "Processing...";
+
+  try {
+    const res = await fetch("http://localhost:5000/api/seasonal-plans/purchase", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId:   currentPlan.userId,
+        planName: currentPlan.planName,  // ← الاسم فقط، الـ server يجيب البيانات من mealPlansData.js
+        price:    currentPlan.newPrice
+      })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      closePurchaseModal();
+      showPurchaseToast(
+        `✅ "${currentPlan.planName}" added to your Diet Plans!`,  // ← هنا كان الخطأ
+        "#4A7337"
+      );
+      setTimeout(() => {
+        window.location.href = "UserDashboard.html";
+      }, 2000);
+    } else {
+      showPurchaseToast(data.message || "Something went wrong", "#dc3545");
+      btn.disabled = false;
+      btn.textContent = `Confirm — ${currentPlan.newPrice}`;
+    }
+
+  } catch (err) {
+    showPurchaseToast("Server error. Please try again.", "#dc3545");
+    btn.disabled = false;
+    btn.textContent = `Confirm — ${currentPlan.newPrice}`;
+  }
+}
+
+     
+
+// close on overlay click
+document.getElementById("purchaseModal").addEventListener("click", function(e) {
+  if (e.target === this) closePurchaseModal();
+});
+
+function showPurchaseToast(msg, color) {
+  const t = document.getElementById("purchaseToast");
+  t.textContent = msg;
+  t.style.background = color || "#4A7337";
+  t.style.display = "block";
+  setTimeout(() => t.style.display = "none", 3500);
+}
+</script>
 </body>
 </html>

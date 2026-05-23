@@ -3,315 +3,668 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <title>NutriAI User Dashboard</title>
+  <title>Viora — Dashboard</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { background-color: #f5f7fa; font-family: 'Segoe UI', sans-serif; }
+    :root {
+      --green-50: #f0f8eb;
+      --green-100: #d6edca;
+      --green-200: #add599;
+      --green-400: #6aaa4a;
+      --green-600: #4A7337;
+      --green-800: #2d4a23;
+      --green-900: #1a2d14;
+      --white: #ffffff;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f0;
+      --gray-200: #e2e8df;
+      --gray-400: #9aab95;
+      --gray-600: #5a6b56;
+      --gray-800: #2d3829;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-xl: 24px;
+      --shadow-sm: 0 1px 4px rgba(74,115,55,0.06), 0 0 0 1px rgba(74,115,55,0.04);
+      --shadow-md: 0 4px 20px rgba(74,115,55,0.10), 0 0 0 1px rgba(74,115,55,0.04);
+      --shadow-lg: 0 12px 40px rgba(74,115,55,0.14);
+      --font-display: 'Sora', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
 
-    /* ── Navbar ── */
-    .navbar-custom {
-      background: white;
-      border-bottom: 1px solid #e0e0e0;
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: #f5f8f3;
+      font-family: var(--font-body);
+      color: var(--gray-800);
+      min-height: 100vh;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--green-200); border-radius: 10px; }
+
+    /* ══ NAVBAR ══ */
+    .navbar {
+      background: var(--white);
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 32px;
+      height: 64px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 14px 24px;
+      justify-content: space-between;
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 200;
     }
+
     .logo {
-      font-size: 18px;
+      font-family: var(--font-display);
+      font-size: 20px;
       font-weight: 700;
-      color: #4A7337;
+      color: var(--green-600);
+      text-decoration: none;
       display: flex;
       align-items: center;
-      gap: 8px;
-      text-decoration: none;
+      gap: 9px;
+      letter-spacing: -0.3px;
     }
-    .nav-btns { display: flex; gap: 8px; align-items: center; }
-    .btn-nav {
-      font-size: 13px;
-      padding: 7px 16px;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-      background: white;
-      color: #333;
-      cursor: pointer;
-      display: inline-flex;
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, var(--green-600), var(--green-400));
+      border-radius: 10px;
+      display: flex;
       align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      transition: all 0.2s;
+      justify-content: center;
+      color: white;
+      font-size: 17px;
     }
-    .btn-nav:hover { background: #f0f0f0; }
-    .btn-nav.danger { border-color: #dc3545; color: #dc3545; }
-    .btn-nav.danger:hover { background: #fff5f5; }
 
-    /* ── NOTIFICATION BELL ── */
-    .notif-bell-wrapper {
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+
+    .notif-btn {
       position: relative;
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      border: 1px solid var(--gray-200);
+      background: var(--white);
+      display: flex; align-items: center; justify-content: center;
       cursor: pointer;
-      padding: 6px;
-      border-radius: 8px;
-      transition: background 0.2s;
+      transition: all 0.2s;
+      color: var(--gray-600);
+      font-size: 18px;
     }
-    .notif-bell-wrapper:hover { background: #f0f0f0; }
-    .notif-bell-wrapper i { font-size: 20px; color: #4A7337; }
+    .notif-btn:hover { background: var(--gray-50); border-color: var(--green-200); color: var(--green-600); }
+
     .notif-badge {
       position: absolute;
-      top: 2px; right: 2px;
-      background: #dc3545;
+      top: -3px; right: -3px;
+      background: #ef4444;
       color: white;
       border-radius: 50%;
-      width: 17px; height: 17px;
+      width: 18px; height: 18px;
       font-size: 10px;
       display: none;
       align-items: center;
       justify-content: center;
       font-weight: 700;
+      border: 2px solid white;
     }
 
-    /* ── NOTIFICATION DROPDOWN ── */
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 10px;
+      border: 1px solid #fecaca;
+      background: #fff5f5;
+      color: #dc2626;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      font-family: var(--font-body);
+    }
+    .logout-btn:hover { background: #fee2e2; }
+
+    /* ══ NOTIFICATIONS DROPDOWN ══ */
     .notif-dropdown {
       display: none;
       position: fixed;
-      top: 62px; right: 16px;
-      width: 340px;
-      background: white;
-      border-radius: 14px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.13);
+      top: 72px; right: 20px;
+      width: 360px;
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg), 0 0 0 1px var(--gray-200);
       z-index: 9999;
-      max-height: 420px;
+      max-height: 440px;
       overflow-y: auto;
-      border: 1px solid #e8e8e8;
     }
-    .notif-dropdown.open { display: block; }
+    .notif-dropdown.open { display: block; animation: dropIn 0.2s ease; }
+
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     .notif-header {
-      padding: 14px 18px;
-      border-bottom: 1px solid #f0f0f0;
-      font-weight: 600;
-      font-size: 15px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray-100);
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       position: sticky;
       top: 0;
-      background: white;
-      border-radius: 14px 14px 0 0;
+      background: var(--white);
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     }
+    .notif-header span { font-size: 15px; font-weight: 600; color: var(--gray-800); }
     .notif-header button {
-      background: none; border: none;
-      color: #4A7337; font-size: 12px;
-      cursor: pointer; font-weight: 600;
-    }
-    .notif-item {
-      padding: 12px 18px;
-      border-bottom: 1px solid #f5f5f5;
-      font-size: 13px;
+      background: var(--green-50);
+      border: none;
+      color: var(--green-600);
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
-      line-height: 1.5;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: var(--font-body);
     }
-    .notif-item:hover { background: #f8fdf8; }
-    .notif-item.unread {
-      background: #f0f9f0;
-      border-left: 3px solid #4A7337;
-    }
-    .notif-item .notif-time {
-      font-size: 11px; color: #bbb; margin-top: 4px;
-    }
-    .notif-empty { padding: 28px; text-align: center; color: #bbb; font-size: 14px; }
 
-    /* ── Header Banner ── */
-    .header-banner {
-      background: linear-gradient(135deg, #4A7337, #2d4a23);
-      color: white;
-      padding: 28px 24px;
-      text-align: center;
-      margin: 20px 24px 0;
-      border-radius: 12px;
+    .notif-item {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--gray-100);
+      cursor: pointer;
+      transition: background 0.15s;
+      font-size: 13px;
+      line-height: 1.55;
     }
-    .header-banner h2 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
-    .header-banner p { font-size: 14px; opacity: 0.85; margin: 0; }
+    .notif-item:hover { background: var(--gray-50); }
+    .notif-item.unread { background: var(--green-50); border-left: 3px solid var(--green-600); }
+    .notif-item .notif-time { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+    .notif-empty { padding: 36px; text-align: center; color: var(--gray-400); font-size: 14px; }
 
-    /* ── Content Area ── */
-    .content-area { padding: 20px 24px; }
+    /* ══ LAYOUT ══ */
+    .page-wrapper { max-width: 1180px; margin: 0 auto; padding: 32px 24px 60px; }
 
-    /* ── Dashboard Cards ── */
-    .dashboard-card {
-      background: white;
-      border-radius: 14px;
-      border: 1px solid #e0e0e0;
-      padding: 24px;
-      transition: transform 0.2s, box-shadow 0.2s;
-      height: 100%;
+    /* ══ HERO BANNER ══ */
+    .hero-banner {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-xl);
+      padding: 32px 36px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      position: relative;
+      overflow: hidden;
     }
-    .dashboard-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    .hero-banner::before {
+      content: '';
+      position: absolute;
+      right: -60px; top: -60px;
+      width: 280px; height: 280px;
+      background: radial-gradient(circle, var(--green-50) 0%, transparent 70%);
+      border-radius: 50%;
     }
-    .dashboard-card h3 {
-      font-size: 17px; font-weight: 600;
-      display: flex; align-items: center;
-      gap: 8px; margin-bottom: 6px; color: #222;
+    .hero-banner::after {
+      content: '';
+      position: absolute;
+      right: 40px; bottom: -40px;
+      width: 160px; height: 160px;
+      background: radial-gradient(circle, var(--green-100) 0%, transparent 70%);
+      border-radius: 50%;
     }
-    .dashboard-card h3 i { color: #4A7337; font-size: 20px; }
-    .dashboard-card > p { font-size: 14px; color: #666; }
+    .hero-text { position: relative; z-index: 1; }
+    .hero-text .greeting {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green-400);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .hero-text h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gray-800);
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+    .hero-text h1 span { color: var(--green-600); }
+    .hero-text p { font-size: 14px; color: var(--gray-600); }
 
-    /* ── Profile Card ── */
-    .profile-avatar {
-      width: 70px; height: 70px; border-radius: 50%;
-      background: linear-gradient(135deg, #4A7337, #2d4a23);
+    .hero-avatar {
+      position: relative; z-index: 1;
+      width: 80px; height: 80px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--green-600), var(--green-400));
       display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 16px;
+      color: white; font-size: 36px;
+      flex-shrink: 0;
     }
-    .profile-avatar i { font-size: 30px; color: white; }
-    .profile-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 14px 0; }
-    .profile-field { background: #f5f7fa; border-radius: 8px; padding: 10px 14px; }
-    .profile-field label {
-      font-size: 11px; color: #888; display: block; margin-bottom: 2px;
-      text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600;
-    }
-    .profile-field span.editable-value {
-      font-size: 14px; color: #222; font-weight: 500;
-    }
-    .health-stats {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 14px 0;
-    }
-    .stat-box { background: #f5f7fa; border-radius: 8px; padding: 10px; text-align: center; }
-    .stat-box .stat-value { font-size: 18px; font-weight: 700; color: #4A7337; }
-    .stat-box .stat-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
 
-    /* ── Buttons ── */
-    .btn-green {
-      background: #4A7337; color: white; border: none;
-      padding: 9px 18px; border-radius: 8px; font-size: 13px;
-      cursor: pointer; display: inline-flex; align-items: center;
-      gap: 6px; text-decoration: none; transition: background 0.2s;
+    /* ══ GRID LAYOUT ══ */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
     }
-    .btn-green:hover { background: #2d4a23; color: white; }
 
-    /* ── DIET PLANS from API ── */
-    .api-plan-card {
-      background: #f8fdf8;
-      border-radius: 10px;
-      border-left: 4px solid #4A7337;
-      padding: 16px 18px;
+    /* ══ CARDS ══ */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--gray-800);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .card-title .icon-wrap {
+      width: 32px; height: 32px;
+      border-radius: 9px;
+      background: var(--green-50);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--green-600);
+      font-size: 16px;
+    }
+    .card-badge {
+      background: var(--green-50);
+      color: var(--green-600);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--green-100);
+    }
+
+    /* ══ PROFILE FIELDS ══ */
+    .field-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .field {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .field:has(input:focus), .field:has(select:focus) {
+      border-color: var(--green-400);
+      background: var(--green-50);
+    }
+    .field label {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 4px;
+    }
+    .field .val {
+      font-size: 14px;
+      color: var(--gray-800);
+      font-weight: 500;
+    }
+    .field input, .field select {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: var(--gray-800);
+      font-weight: 500;
+      font-family: var(--font-body);
+      cursor: text;
+    }
+    .field select { cursor: pointer; }
+
+    /* ══ STATS ROW ══ */
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .stat-box {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-box .sv {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green-600);
+    }
+    .stat-box .sl {
+      font-size: 10px;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    /* ══ SAVE BUTTON ══ */
+    .btn-save {
+      width: 100%;
+      padding: 12px;
+      background: var(--green-600);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: var(--font-body);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-save:hover { background: var(--green-800); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(74,115,55,0.25); }
+    .btn-save:active { transform: translateY(0); }
+
+    /* ══ DIET PLANS ══ */
+    .plan-card {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
       margin-bottom: 12px;
+      border-left: 3px solid var(--green-400);
+      transition: all 0.2s;
+    }
+    .plan-card:hover { box-shadow: var(--shadow-sm); border-color: var(--green-200); }
+
+    .plan-card h5 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gray-800);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .plan-card .meta {
+      font-size: 12px;
+      color: var(--gray-400);
+      margin-bottom: 10px;
+    }
+    .plan-card p { font-size: 13px; color: var(--gray-600); line-height: 1.7; margin-bottom: 12px; white-space: pre-wrap; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .status-pill.active { background: var(--green-50); color: var(--green-600); border: 1px solid var(--green-100); }
+    .status-pill.cancelled { background: #fff5f5; color: #dc2626; border: 1px solid #fecaca; }
+
+    .btn-pdf {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: var(--white);
+      color: var(--green-600);
+      border: 1px solid var(--green-200);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: all 0.2s;
+    }
+    .btn-pdf:hover { background: var(--green-50); border-color: var(--green-400); }
+
+    .toggle-plan-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      background: transparent;
+      color: var(--green-600);
+      border: 1px dashed var(--green-200);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-body);
+      margin-right: 8px;
+      transition: all 0.2s;
+    }
+    .toggle-plan-btn:hover { background: var(--green-50); }
+
+    /* ══ PROGRESS BAR ══ */
+    .progress-wrap { margin: 12px 0; }
+    .progress-info { display: flex; justify-content: space-between; font-size: 12px; color: var(--gray-600); font-weight: 600; margin-bottom: 6px; }
+    .progress-bar { height: 6px; background: var(--gray-200); border-radius: 20px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--green-600), var(--green-400)); border-radius: 20px; transition: width 0.6s; }
+
+    /* ══ MEAL PLAN DAYS ══ */
+    .day-card {
+      background: white;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+    .day-title { font-size: 13px; font-weight: 700; color: var(--green-800); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+    .meal-entry { padding: 10px 0; border-bottom: 1px solid var(--gray-100); }
+    .meal-entry:last-child { border-bottom: none; }
+    .meal-label { font-size: 11px; font-weight: 700; color: var(--green-600); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+    .meal-name { font-size: 13px; font-weight: 600; color: var(--gray-800); margin-bottom: 3px; }
+    .meal-details { font-size: 12px; color: var(--gray-600); line-height: 1.6; margin-bottom: 6px; }
+    .macro-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+    .chip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; }
+    .chip-kcal { background: #fef3c7; color: #92400e; }
+    .chip-prot { background: #dbeafe; color: #1e40af; }
+    .chip-carbs { background: #ede9fe; color: #5b21b6; }
+    .chip-fat { background: #d1fae5; color: #065f46; }
+    .tip-box { background: var(--green-50); border-left: 3px solid var(--green-400); border-radius: 0 6px 6px 0; padding: 7px 10px; margin-top: 6px; font-size: 11px; color: var(--green-800); line-height: 1.6; }
+
+    /* ══ BOOKINGS ══ */
+    .booking-card {
+      background: var(--gray-50);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-left: 3px solid var(--green-400);
       transition: box-shadow 0.2s;
     }
-    .api-plan-card:hover { box-shadow: 0 4px 16px rgba(74,115,55,0.1); }
-    .api-plan-card h5 {
-      color: #2d4a23; font-size: 15px; font-weight: 600;
-      margin-bottom: 6px; display: flex; align-items: center; gap: 8px;
-    }
-    .api-plan-card p {
-      color: #555; font-size: 13px; line-height: 1.7;
-      margin-bottom: 10px; white-space: pre-wrap;
-    }
-    .api-plan-card .plan-meta {
-      font-size: 11px; color: #aaa; margin-bottom: 10px;
-    }
-    .btn-pdf {
-      background: #4A7337; color: white; border: none;
-      padding: 7px 16px; border-radius: 8px; font-size: 13px;
-      cursor: pointer; display: inline-flex; align-items: center;
-      gap: 6px; transition: background 0.2s;
-    }
-    .btn-pdf:hover { background: #2d4a23; }
-    .plans-empty {
-      text-align: center; padding: 32px; color: #bbb; font-size: 14px;
-    }
-    .plans-empty i { font-size: 36px; display: block; margin-bottom: 10px; }
+    .booking-card:hover { box-shadow: var(--shadow-sm); }
+    .booking-card.accepted { border-left-color: #16a34a; }
+    .booking-card.rejected { border-left-color: #dc2626; }
+    .booking-card.pending  { border-left-color: #d97706; }
 
-    /* ── Action Buttons Row ── */
-    .action-buttons-row {
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 18px; margin-top: 20px;
+    .booking-date { font-size: 15px; font-weight: 600; color: var(--gray-800); margin-bottom: 4px; }
+    .booking-status { font-size: 12px; color: var(--gray-600); }
+
+    .btn-zoom {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px;
+      background: var(--green-600); color: white;
+      border: none; border-radius: var(--radius-sm);
+      font-size: 12px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+      font-family: var(--font-body);
+      transition: background 0.2s;
+      white-space: nowrap;
     }
+    .btn-zoom:hover { background: var(--green-800); color: white; }
+
+    /* ══ ACTION CARDS ══ */
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 24px;
+    }
+
     .action-card {
-      background: linear-gradient(135deg, #ffffff 0%, #f8fafb 100%);
-      border-radius: 14px; border: 1px solid rgba(74, 115, 55, 0.1);
-      padding: 28px 24px; text-align: center; cursor: pointer;
-      transition: all 0.3s ease; text-decoration: none; color: inherit;
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-xl);
+      padding: 28px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-decoration: none;
+      color: inherit;
+      display: block;
     }
     .action-card:hover {
-      transform: translateY(-8px);
-      box-shadow: 0 20px 50px rgba(74, 115, 55, 0.15);
-      border-color: #4A7337;
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--green-200);
     }
-    .action-card .action-icon {
-      width: 60px; height: 60px; border-radius: 12px;
+    .action-icon {
+      width: 58px; height: 58px;
+      border-radius: 16px;
       display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 14px; font-size: 26px;
-      background: linear-gradient(135deg, #4A7337, #6b9d4f);
-      color: white; transition: transform 0.3s ease;
+      margin: 0 auto 16px;
+      font-size: 26px;
+      background: linear-gradient(135deg, var(--green-600), var(--green-400));
+      color: white;
+      transition: transform 0.25s;
     }
-    .action-card:hover .action-icon { transform: scale(1.1); }
-    .action-card h4 { font-size: 16px; font-weight: 600; margin-bottom: 6px; color: #222; }
-    .action-card p { font-size: 13px; color: #888; margin: 0; }
-    .action-card .action-arrow {
-      margin-top: 12px; font-size: 13px; font-weight: 600; color: #4A7337;
-      display: inline-flex; align-items: center; gap: 4px;
-      opacity: 0; transform: translateY(6px); transition: all 0.3s ease;
+    .action-card:hover .action-icon { transform: scale(1.1) rotate(-3deg); }
+    .action-card h4 {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--gray-800);
+      margin-bottom: 7px;
+    }
+    .action-card p { font-size: 13px; color: var(--gray-400); line-height: 1.55; }
+    .action-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green-600);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: all 0.25s;
     }
     .action-card:hover .action-arrow { opacity: 1; transform: translateY(0); }
 
-    /* ── Toast ── */
-    .save-toast {
-      position: fixed; bottom: 24px; right: 24px;
-      background: #4A7337; color: white;
-      padding: 12px 20px; border-radius: 10px;
-      font-size: 13px; font-weight: 500;
-      display: flex; align-items: center; gap: 8px;
-      box-shadow: 0 6px 20px rgba(74, 115, 55, 0.3);
-      transform: translateY(80px); opacity: 0;
-      transition: all 0.3s ease; z-index: 9999;
+    /* ══ TOAST ══ */
+    .toast {
+      position: fixed;
+      bottom: 28px; right: 28px;
+      background: var(--gray-800);
+      color: white;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.18);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 9999;
     }
-    .save-toast.show { transform: translateY(0); opacity: 1; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast .toast-icon { font-size: 16px; }
 
-    /* ── Bookings Section ── */
-    .booking-card {
-      background: white; border-radius: 10px;
-      border-left: 4px solid #4A7337;
-      padding: 14px 18px; margin-bottom: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    /* ══ EMPTY STATE ══ */
+    .empty-state {
+      text-align: center;
+      padding: 36px 24px;
+      color: var(--gray-400);
     }
-    .booking-card.accepted { border-left-color: #198754; }
-    .booking-card.rejected { border-left-color: #dc3545; }
-    .booking-card.pending  { border-left-color: #ffc107; }
+    .empty-state i { font-size: 36px; display: block; margin-bottom: 10px; color: var(--gray-200); }
+    .empty-state p { font-size: 14px; }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-6px); }
+    /* ══ SECTION DIVIDER ══ */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--gray-400);
+      margin-bottom: 14px;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
       to   { opacity: 1; transform: translateY(0); }
     }
-    .fade-in { animation: fadeIn 0.3s ease; }
+    .fade-in { animation: fadeUp 0.4s ease both; }
 
-    @media (max-width: 768px) {
-      .action-buttons-row { grid-template-columns: 1fr; }
-      .health-stats { grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .actions-grid { grid-template-columns: 1fr; }
+      .hero-avatar { display: none; }
+    }
+    @media (max-width: 600px) {
+      .navbar { padding: 0 16px; }
+      .page-wrapper { padding: 20px 16px 40px; }
+      .field-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Navbar -->
-  <nav class="navbar-custom">
+  <!-- NAVBAR -->
+  <nav class="navbar">
     <a href="HomePage.html" class="logo">
-      <i class="bi bi-heart-pulse-fill"></i> NutriAI
+      <div class="logo-icon"><i class="bi bi-heart-pulse-fill"></i></div>
+      Viora
     </a>
-    <div class="nav-btns">
-
-      <!-- 🔔 NOTIFICATION BELL -->
-      <div class="notif-bell-wrapper" onclick="toggleNotifDropdown(event)">
-        <i class="bi bi-bell-fill"></i>
+    <div class="nav-right">
+      <div class="notif-btn" onclick="toggleNotif(event)" title="Notifications">
+        <i class="bi bi-bell"></i>
         <span class="notif-badge" id="notifBadge">0</span>
       </div>
-
-      <a href="login.html" class="btn-nav danger" onclick="localStorage.clear()">
+      <a href="login.html" class="logout-btn" onclick="localStorage.clear()">
         <i class="bi bi-box-arrow-right"></i> Log out
       </a>
     </div>
@@ -320,7 +673,7 @@
   <!-- NOTIFICATION DROPDOWN -->
   <div class="notif-dropdown" id="notifDropdown">
     <div class="notif-header">
-      <span>🔔 Notifications</span>
+      <span><i class="bi bi-bell-fill"></i> Notifications</span>
       <button onclick="markAllRead()">Mark all read</button>
     </div>
     <div id="notifList">
@@ -328,402 +681,454 @@
     </div>
   </div>
 
-  <!-- Header Banner -->
-  <div class="header-banner">
-    <h2><i class="bi bi-person-circle"></i> Welcome, <span id="banner-name">User</span></h2>
-    <p>Your personal nutrition assistant</p>
-  </div>
+  <!-- PAGE CONTENT -->
+  <div class="page-wrapper">
 
-  <!-- Main Content -->
-  <div class="content-area">
-    <div class="row">
+    <!-- HERO BANNER -->
+    <div class="hero-banner">
+      <div class="hero-text">
+        <div class="greeting">Good day</div>
+        <h1>Welcome back, <span id="banner-name">User</span></h1>
+        <p>Here's your personal nutrition dashboard — all your plans in one place.</p>
+      </div>
+      <div class="hero-avatar">
+        <i class="bi bi-person-fill"></i>
+      </div>
+    </div>
 
-      <!-- LEFT: Profile Card -->
-      <div class="col-md-5 mb-3">
-        <div class="dashboard-card">
-          <div class="profile-avatar">
-            <i class="bi bi-person-fill"></i>
+    <!-- MAIN GRID -->
+    <div class="main-grid">
+
+      <!-- LEFT: PROFILE CARD -->
+      <div class="card fade-in">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="icon-wrap"><i class="bi bi-person-fill"></i></div>
+            My Profile
           </div>
-          <h3 style="justify-content: center;"><i class="bi bi-person"></i> My Profile</h3>
+        </div>
 
-          <div class="profile-grid">
-            <div class="profile-field">
-              <label><i class="bi bi-person-badge"></i> Name</label>
-              <span class="editable-value" id="pf-name">—</span>
-            </div>
-            <div class="profile-field">
-              <label><i class="bi bi-envelope"></i> Email</label>
-              <span class="editable-value" id="pf-email">—</span>
-            </div>
-            <div class="profile-field">
-              <label><i class="bi bi-clipboard2-pulse"></i> Health Status</label>
-              <span class="editable-value" id="pf-health">—</span>
-            </div>
-            <div class="profile-field">
-              <label><i class="bi bi-bullseye"></i> Goal</label>
-              <span class="editable-value" id="pf-goal">—</span>
-            </div>
+        <div class="field-group">
+          <div class="field">
+            <label><i class="bi bi-person-badge"></i> Full Name</label>
+            <div class="val" id="pf-name">—</div>
           </div>
+          <div class="field">
+            <label><i class="bi bi-envelope"></i> Email</label>
+            <div class="val" id="pf-email">—</div>
+          </div>
+          <div class="field">
+            <label><i class="bi bi-clipboard2-pulse"></i> Health Status</label>
+            <input id="pf-health" type="text" placeholder="e.g. Diabetic, Healthy, Hypertension…" />
+          </div>
+          <div class="field">
+            <label><i class="bi bi-bullseye"></i> My Goal</label>
+            <select id="pf-goal">
+              <option value="">— Select goal —</option>
+              <option value="lose_weight">🔥 Lose Weight</option>
+              <option value="gain_weight">💪 Gain Weight</option>
+              <option value="maintain_weight">⚖️ Maintain Weight</option>
+              <option value="build_muscle">🏋️ Build Muscle</option>
+              <option value="improve_fitness">🏃 Improve Fitness</option>
+              <option value="eat_healthier">🥗 Eat Healthier</option>
+            </select>
+          </div>
+        </div>
 
-          <div class="health-stats">
-            <div class="stat-box">
-              <div class="stat-value" id="stat-weight">—</div>
-              <div class="stat-label">Weight (kg)</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-value" id="stat-height">—</div>
-              <div class="stat-label">Height (cm)</div>
-            </div>
-            <div class="stat-box">
-              <div class="stat-value" id="stat-age">—</div>
-              <div class="stat-label">Age</div>
-            </div>
+        <button class="btn-save" onclick="saveHealthInfo()">
+          <i class="bi bi-check-circle-fill"></i> Save Health Info
+        </button>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="sv" id="stat-weight">—</div>
+            <div class="sl">Weight kg</div>
+          </div>
+          <div class="stat-box">
+            <div class="sv" id="stat-height">—</div>
+            <div class="sl">Height cm</div>
+          </div>
+          <div class="stat-box">
+            <div class="sv" id="stat-age">—</div>
+            <div class="sl">Age</div>
           </div>
         </div>
       </div>
 
-      <!-- RIGHT: Diet Plans from API -->
-      <div class="col-md-7 mb-3">
-        <div class="dashboard-card">
-          <h3>
-            <i class="bi bi-journal-text"></i> My Diet Plans
-            <span style="
-              background: #e8f1e4; color: #4A7337;
-              font-size: 11px; font-weight: 600;
-              padding: 2px 10px; border-radius: 10px; margin-left: auto;
-            " id="planCount">0 plans</span>
-          </h3>
-          <p style="margin-bottom: 16px;">Plans sent to you by your nutritionist</p>
-
-          <div id="dietPlansList">
-            <div class="plans-empty">
-              <i class="bi bi-hourglass-split"></i>
-              Loading your plans...
-            </div>
+      <!-- RIGHT: DIET PLANS -->
+      <div class="card fade-in">
+        <div class="card-header">
+          <div class="card-title">
+            <div class="icon-wrap"><i class="bi bi-journal-text"></i></div>
+            My Diet Plans
+          </div>
+          <span class="card-badge" id="planCount">0 plans</span>
+        </div>
+        <p style="font-size:13px;color:var(--gray-400);margin-bottom:18px;">Plans assigned to you by your nutritionist</p>
+        <div id="dietPlansList">
+          <div class="empty-state">
+            <i class="bi bi-hourglass-split"></i>
+            <p>Loading your plans…</p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- MY BOOKINGS -->
-    <div class="dashboard-card mb-3">
-      <h3><i class="bi bi-calendar-check"></i> My Consultations</h3>
-      <p style="margin-bottom: 16px;">Track your booked sessions</p>
+    <!-- MY CONSULTATIONS -->
+    <div class="card fade-in" style="margin-bottom:24px;">
+      <div class="card-header">
+        <div class="card-title">
+          <div class="icon-wrap"><i class="bi bi-calendar-check-fill"></i></div>
+          My Consultations
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--gray-400);margin-bottom:18px;">Track your booked sessions</p>
       <div id="myBookingsList">
-        <div class="plans-empty">
-          <i class="bi bi-calendar-x"></i> Loading bookings...
+        <div class="empty-state">
+          <i class="bi bi-calendar-x"></i>
+          <p>Loading bookings…</p>
         </div>
       </div>
     </div>
 
-    <!-- ACTION BUTTONS -->
-    <div class="action-buttons-row">
-      <div class="action-card" onclick="window.location.href='AIAnalyzer.html'">
-        <div class="action-icon"><i class="bi bi-camera"></i></div>
-        <h4>Food Recognition (AI)</h4>
-        <p>Upload a meal photo to detect calories & nutrients</p>
+    <!-- ACTION CARDS -->
+    <div class="section-label">Quick Actions</div>
+    <div class="actions-grid">
+      <a class="action-card" href="AIAnalyzer.html">
+        <div class="action-icon"><i class="bi bi-camera-fill"></i></div>
+        <h4>Food Recognition</h4>
+        <p>Upload a meal photo to detect calories & nutrients instantly</p>
         <div class="action-arrow">Get Started <i class="bi bi-arrow-right"></i></div>
-      </div>
-
-      <div class="action-card" onclick="window.location.href='ChooseNutritionist.html'">
-        <div class="action-icon"><i class="bi bi-calendar-check"></i></div>
+      </a>
+      <a class="action-card" href="ChooseNutritionist.html">
+        <div class="action-icon"><i class="bi bi-calendar2-check-fill"></i></div>
         <h4>Book Consultation</h4>
-        <p>Schedule a session with a certified nutritionist</p>
+        <p>Schedule a session with a certified nutritionist near you</p>
         <div class="action-arrow">Book Now <i class="bi bi-arrow-right"></i></div>
+      </a>
+      <div class="action-card" onclick="goToChat()">
+        <div class="action-icon"><i class="bi bi-chat-dots-fill"></i></div>
+        <h4>Messages</h4>
+        <p>Chat directly with your nutritionist for guidance and support</p>
+        <div class="action-arrow">Open Chat <i class="bi bi-arrow-right"></i></div>
       </div>
     </div>
+
+  </div><!-- end page-wrapper -->
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <span class="toast-icon" id="toastIcon">✅</span>
+    <span id="toastMsg">Saved!</span>
   </div>
 
-  <!-- Toast -->
-  <div class="save-toast" id="saveToast">
-    <i class="bi bi-check-circle-fill"></i> <span id="toastMsg">Saved!</span>
-  </div>
-
-  <!-- jsPDF -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
   <script>
+    let currentUser = JSON.parse(localStorage.getItem("user"));
 
-    // ══════════════════════════════
-    // GLOBAL
-    // ══════════════════════════════
-    const currentUser = JSON.parse(localStorage.getItem("user"));
-    if (!currentUser) window.location.href = "login.html";
-    const currentUserId = currentUser._id;
+if (!currentUser || currentUser.role !== "user") {
+    window.location.href = "login.html";
+    throw new Error("stop");
+}
 
-    // ══════════════════════════════
-    // TOAST
-    // ══════════════════════════════
-    function showToast(msg, color) {
-      const toast = document.getElementById("saveToast");
+const uid = currentUser._id;
+
+    // ── TOAST ──
+    function showToast(msg, type = "success") {
+      const icons = { success: "✅", error: "❌", warning: "⚠️" };
+      const colors = { success: "#2d3829", error: "#7f1d1d", warning: "#78350f" };
+      const t = document.getElementById("toast");
       document.getElementById("toastMsg").textContent = msg;
-      toast.style.background = color || "#4A7337";
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2800);
+      document.getElementById("toastIcon").textContent = icons[type] || "✅";
+      t.style.background = colors[type] || "#2d3829";
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2800);
     }
 
-    // ══════════════════════════════
-    // LOAD PROFILE
-    // ══════════════════════════════
+    // ── PROFILE ──
     function loadProfile() {
       document.getElementById("banner-name").textContent = currentUser.fullName || "User";
       document.getElementById("pf-name").textContent    = currentUser.fullName  || "—";
       document.getElementById("pf-email").textContent   = currentUser.email     || "—";
-      document.getElementById("pf-health").textContent  = currentUser.healthStatus || "—";
-      document.getElementById("pf-goal").textContent    = formatGoal(currentUser.goal);
-      document.getElementById("stat-weight").textContent = currentUser.weight || "—";
-      document.getElementById("stat-height").textContent = currentUser.height || "—";
-      document.getElementById("stat-age").textContent    = currentUser.age    || "—";
+      document.getElementById("stat-weight").textContent = currentUser.weight   || "—";
+      document.getElementById("stat-height").textContent = currentUser.height   || "—";
+      document.getElementById("stat-age").textContent    = currentUser.age      || "—";
+      document.getElementById("pf-health").value         = currentUser.healthStatus || "";
+      document.getElementById("pf-goal").value           = currentUser.goal     || "";
     }
-
-    function formatGoal(goal) {
-      const goals = {
-        lose_weight:     "🔥 Lose Weight",
-        gain_weight:     "💪 Gain Weight",
-        maintain_weight: "⚖️ Maintain Weight",
-        build_muscle:    "🏋️ Build Muscle",
-        improve_fitness: "🏃 Improve Fitness",
-        eat_healthier:   "🥗 Eat Healthier"
-      };
-      return goals[goal] || goal || "—";
-    }
-
-
     loadProfile();
-    
 
-    // ══════════════════════════════
-    // DIET PLANS FROM API
-    // ══════════════════════════════
+    async function saveHealthInfo() {
+      const healthStatus = document.getElementById("pf-health").value.trim();
+      const goal         = document.getElementById("pf-goal").value;
+      if (!healthStatus && !goal) { showToast("Please fill at least one field", "warning"); return; }
+      try {
+        const res  = await fetch(`http://localhost:5000/api/users/${uid}/health-info`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ healthStatus, goal })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          currentUser = { ...currentUser, healthStatus, goal };
+          localStorage.setItem("user", JSON.stringify(currentUser));
+          showToast("Health info saved successfully!");
+        } else {
+          showToast(data.message || "Failed to save", "error");
+        }
+      } catch { showToast("Server error", "error"); }
+    }
+
+    // ── DIET PLANS ──
     async function loadDietPlans() {
       try {
-        const res   = await fetch(`http://localhost:5000/api/user/plans/${currentUserId}`);
-        const plans = await res.json();
+        const [r1, r2] = await Promise.all([
+          fetch(`http://localhost:5000/api/user/plans/${uid}`),
+          fetch(`http://localhost:5000/api/seasonal-plans/my-plans/${uid}`)
+        ]);
+        const normal   = await r1.json();
+        const seasonal = (await r2.json()).plans || [];
+        const regular  = normal.filter(p => p.nutritionistId !== "seasonal");
+        const all      = [...seasonal, ...regular];
 
         const container = document.getElementById("dietPlansList");
         container.innerHTML = "";
+        document.getElementById("planCount").textContent = all.length === 1 ? "1 plan" : `${all.length} plans`;
 
-        document.getElementById("planCount").textContent =
-          plans.length === 1 ? "1 plan" : `${plans.length} plans`;
-
-        if (!plans || plans.length === 0) {
-          container.innerHTML = `
-            <div class="plans-empty">
-              <i class="bi bi-journal-x"></i>
-              No diet plans yet. Book a consultation to get started!
-            </div>`;
+        if (all.length === 0) {
+          container.innerHTML = `<div class="empty-state"><i class="bi bi-journal-x"></i><p>No diet plans yet. Book a consultation to get started!</p></div>`;
           return;
         }
 
-        plans.forEach(p => {
-          const date = new Date(p.createdAt).toLocaleDateString("en-GB");
-          container.innerHTML += `
-            <div class="api-plan-card fade-in">
-              <h5><i class="bi bi-journal-check"></i> ${p.title}</h5>
-              <div class="plan-meta">📅 Created: ${date}</div>
-              <p>${p.description}</p>
-              <button class="btn-pdf" onclick="downloadPDF('${p._id}', \`${p.title.replace(/`/g,"'")}\`, \`${p.description.replace(/`/g,"'").replace(/\n/g,"\\n")}\`, '${date}')">
+        all.forEach(p => {
+          const isSeasonal  = !!p.daysData;
+          const date        = new Date(p.createdAt).toLocaleDateString("en-GB");
+          const seasonEmoji = { ramadan:"🌙", summer:"☀️", winter:"❄️" }[p.season] || "🍽️";
+          const isActive    = p.status !== "cancelled";
+
+          if (isSeasonal) {
+            const days      = p.daysData || [];
+            const totalDays = p.duration || days.length;
+            const currentDay = p.currentDay || 1;
+            const pct        = p.progressPct || 0;
+
+            const daysHTML = days.map(day => {
+              const mealsHTML = day.meals.map(m => {
+                const icons  = { suhoor:"🌙", iftar:"🌅", snack:"🍎", breakfast:"🌞", lunch:"☀️", dinner:"🌙" };
+                const labels = { suhoor:"Suhoor", iftar:"Iftar", snack:"Snack", breakfast:"Breakfast", lunch:"Lunch", dinner:"Dinner" };
+                return `<div class="meal-entry">
+                  <div class="meal-label">${icons[m.type]||"🍽️"} ${labels[m.type]||m.type}</div>
+                  <div class="meal-name">${m.name}</div>
+                  <div class="meal-details">${m.details}</div>
+                  <div class="macro-chips">
+                    <span class="chip chip-kcal">${m.kcal} kcal</span>
+                    <span class="chip chip-prot">${m.protein}g protein</span>
+                    <span class="chip chip-carbs">${m.carbs}g carbs</span>
+                    <span class="chip chip-fat">${m.fat}g fat</span>
+                  </div>
+                  ${m.tip ? `<div class="tip-box">💡 ${m.tip}</div>` : ""}
+                </div>`;
+              }).join("");
+
+              const totals = day.totals ? `<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--green-100);font-size:12px;color:var(--gray-600);font-weight:600;">Daily: ${day.totals.kcal} kcal · ${day.totals.protein}g P · ${day.totals.carbs}g C · ${day.totals.fat}g F</div>` : "";
+              return `<div class="day-card"><div class="day-title">📅 Day ${day.day} ${day.totals ? `<span style="font-size:11px;background:var(--green-50);color:var(--green-600);padding:2px 8px;border-radius:20px;">${day.totals.kcal} kcal</span>` : ""}</div>${mealsHTML}${totals}</div>`;
+            }).join("");
+
+            const progressHTML = isActive ? `<div class="progress-wrap">
+              <div class="progress-info"><span>Day ${currentDay} of ${totalDays}</span><span>${pct}%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            </div>` : "";
+
+            container.innerHTML += `<div class="plan-card fade-in" style="${!isActive ? 'opacity:0.6;border-left-color:#dc2626;' : ''}">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                <h5>${seasonEmoji} ${p.planName}</h5>
+                <span class="status-pill ${isActive ? 'active' : 'cancelled'}">${isActive ? '✅ Active' : '❌ Cancelled'}</span>
+              </div>
+              <div class="meta">📅 Purchased: ${date} &nbsp;·&nbsp; ⏱ ${totalDays}-day plan${p.price ? ` &nbsp;·&nbsp; 💰 ${p.price}` : ""}</div>
+              ${progressHTML}
+              ${days.length > 0 ? `
+              <div>
+                <button class="toggle-plan-btn" id="toggleBtn-${p._id}" onclick="toggleMealPlan('${p._id}')">▼ Show full plan (${totalDays} days)</button>
+                <div id="mealPlan-${p._id}" style="display:none;margin-top:10px;">${daysHTML}</div>
+              </div>` : ""}
+              <button class="btn-pdf" onclick="downloadSeasonalPDF('${p._id}','${(p.planName||"").replace(/'/g,"\\'")}','${date}','${seasonEmoji}')">
                 <i class="bi bi-file-earmark-pdf"></i> Download PDF
               </button>
-            </div>
-          `;
-        });
+            </div>`;
 
+          } else {
+            container.innerHTML += `<div class="plan-card fade-in">
+              <h5><i class="bi bi-journal-check" style="color:var(--green-400);"></i> ${p.title}</h5>
+              <div class="meta">📅 Created: ${date}</div>
+              <p>${p.description || ""}</p>
+              <button class="btn-pdf"
+                onclick="downloadPDF('${p._id}',\`${(p.title||"").replace(/`/g,"'")}\`,\`${(p.description||"").replace(/`/g,"'").replace(/\n/g,"\\n")}\`,'${date}')">
+                <i class="bi bi-file-earmark-pdf"></i> Download PDF
+              </button>
+            </div>`;
+          }
+        });
       } catch (err) {
-        document.getElementById("dietPlansList").innerHTML =
-          `<div class="plans-empty" style="color:#dc3545;">❌ Failed to load plans.</div>`;
+        console.error(err);
+        document.getElementById("dietPlansList").innerHTML = `<div class="empty-state"><i class="bi bi-exclamation-circle" style="color:#dc2626;"></i><p style="color:#dc2626;">Failed to load plans.</p></div>`;
       }
     }
 
-    // ══════════════════════════════
-    // DOWNLOAD PDF
-    // ══════════════════════════════
+    function toggleMealPlan(id) {
+      const el  = document.getElementById(`mealPlan-${id}`);
+      const btn = document.getElementById(`toggleBtn-${id}`);
+      const vis = el.style.display === "none";
+      el.style.display = vis ? "block" : "none";
+      btn.innerHTML = vis ? "▲ Hide meal plan" : "▼ Show full plan";
+    }
+
+    function downloadSeasonalPDF(id, name, date, emoji) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFillColor(74,115,55); doc.rect(0,0,210,32,"F");
+      doc.setTextColor(255,255,255); doc.setFontSize(20); doc.setFont("helvetica","bold");
+      doc.text("Viora", 14, 14);
+      doc.setFontSize(11); doc.setFont("helvetica","normal");
+      doc.text("Your Personal Nutrition Assistant", 14, 23);
+      doc.setTextColor(30,30,30); doc.setFontSize(17); doc.setFont("helvetica","bold");
+      doc.text(name, 14, 46);
+      doc.setFontSize(10); doc.setFont("helvetica","normal"); doc.setTextColor(130,130,130);
+      doc.text(`Purchased: ${date}`, 14, 54);
+      doc.text(`Patient: ${currentUser.fullName}`, 14, 60);
+      doc.setDrawColor(74,115,55); doc.setLineWidth(0.6); doc.line(14,64,196,64);
+      doc.setTextColor(50,50,50); doc.setFontSize(12); doc.setFont("helvetica","normal");
+      doc.text("Your complete meal plan is available in your dashboard.", 14, 74);
+      doc.text("Log in to Viora to view all days, meals, macros and tips.", 14, 82);
+      const pageH = doc.internal.pageSize.height;
+      doc.setFontSize(9); doc.setTextColor(180,180,180);
+      doc.text(`Viora © ${new Date().getFullYear()} — Personalized Nutrition Plans`, 14, pageH - 10);
+      doc.save(`${name.replace(/\s+/g,"_")}_Viora.pdf`);
+      showToast("PDF downloaded successfully!");
+    }
+
     function downloadPDF(id, title, description, date) {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
-
-      // Green header
-      doc.setFillColor(74, 115, 55);
-      doc.rect(0, 0, 210, 32, "F");
-
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(20);
-      doc.setFont("helvetica", "bold");
-      doc.text("NutriAI", 14, 14);
-
-      doc.setFontSize(11);
-      doc.setFont("helvetica", "normal");
+      doc.setFillColor(74,115,55); doc.rect(0,0,210,32,"F");
+      doc.setTextColor(255,255,255); doc.setFontSize(20); doc.setFont("helvetica","bold");
+      doc.text("Viora", 14, 14);
+      doc.setFontSize(11); doc.setFont("helvetica","normal");
       doc.text("Your Personal Nutrition Assistant", 14, 23);
-
-      // Title
-      doc.setTextColor(30, 30, 30);
-      doc.setFontSize(17);
-      doc.setFont("helvetica", "bold");
+      doc.setTextColor(30,30,30); doc.setFontSize(17); doc.setFont("helvetica","bold");
       doc.text(title, 14, 46);
-
-      // Date
-      doc.setFontSize(10);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(130, 130, 130);
+      doc.setFontSize(10); doc.setFont("helvetica","normal"); doc.setTextColor(130,130,130);
       doc.text(`Created: ${date}`, 14, 54);
       doc.text(`Patient: ${currentUser.fullName}`, 14, 60);
-
-      // Divider
-      doc.setDrawColor(74, 115, 55);
-      doc.setLineWidth(0.6);
-      doc.line(14, 64, 196, 64);
-
-      // Description
-      doc.setTextColor(50, 50, 50);
-      doc.setFontSize(12);
-      doc.setFont("helvetica", "normal");
-      const cleanDesc = description.replace(/\\n/g, "\n");
-      const lines = doc.splitTextToSize(cleanDesc, 178);
+      doc.setDrawColor(74,115,55); doc.setLineWidth(0.6); doc.line(14,64,196,64);
+      doc.setTextColor(50,50,50); doc.setFontSize(12); doc.setFont("helvetica","normal");
+      const lines = doc.splitTextToSize(description.replace(/\\n/g,"\n"), 178);
       doc.text(lines, 14, 74);
-
-      // Footer
       const pageH = doc.internal.pageSize.height;
-      doc.setFontSize(9);
-      doc.setTextColor(180, 180, 180);
-      doc.text(`NutriAI © ${new Date().getFullYear()} — Personalized Nutrition Plans`, 14, pageH - 10);
-
-      doc.save(`${title.replace(/\s+/g, "_")}_NutriAI.pdf`);
-      showToast("📄 PDF downloaded successfully!");
+      doc.setFontSize(9); doc.setTextColor(180,180,180);
+      doc.text(`Viora © ${new Date().getFullYear()} — Personalized Nutrition Plans`, 14, pageH - 10);
+      doc.save(`${title.replace(/\s+/g,"_")}_Viora.pdf`);
+      showToast("PDF downloaded successfully!");
     }
 
-    // ══════════════════════════════
-    // MY BOOKINGS
-    // ══════════════════════════════
+    // ── BOOKINGS ──
     async function loadMyBookings() {
       try {
-        const res  = await fetch(`http://localhost:5000/api/user/bookings/${currentUserId}`);
+        const res  = await fetch(`http://localhost:5000/api/user/bookings/${uid}`);
         const data = await res.json();
-
         const container = document.getElementById("myBookingsList");
         container.innerHTML = "";
-
         if (!data || data.length === 0) {
-          container.innerHTML = `
-            <div class="plans-empty">
-              <i class="bi bi-calendar-x"></i> No bookings yet.
-            </div>`;
+          container.innerHTML = `<div class="empty-state"><i class="bi bi-calendar-x"></i><p>No bookings yet.</p></div>`;
           return;
         }
-
         data.forEach(b => {
-          const statusIcon  = b.status === "accepted" ? "✅"
-                            : b.status === "rejected" ? "❌" : "⏳";
+          const statusIcon  = b.status === "accepted" ? "✅" : b.status === "rejected" ? "❌" : "⏳";
           const statusClass = b.status || "pending";
-
           const zoomBtn = b.zoomLink
-            ? `<a href="${b.zoomLink}" target="_blank" class="btn-pdf mt-2" style="display:inline-flex;">
-                <i class="bi bi-camera-video"></i> Join Zoom
-               </a>`
-            : `<span style="font-size:12px; color:#aaa;">Zoom link not sent yet</span>`;
-
+            ? `<a href="${b.zoomLink}" target="_blank" class="btn-zoom"><i class="bi bi-camera-video-fill"></i> Join Zoom</a>`
+            : `<span style="font-size:12px;color:var(--gray-400);">Zoom link pending</span>`;
           container.innerHTML += `
             <div class="booking-card ${statusClass} fade-in">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <div>
-                  <strong style="font-size:15px;">📅 ${b.date} &nbsp; ⏰ ${b.time}</strong><br>
-                  <span style="font-size:13px; color:#888;">Status: ${statusIcon} ${b.status || "pending"}</span>
-                </div>
-                <div>${zoomBtn}</div>
+              <div>
+                <div class="booking-date">📅 ${b.date} &nbsp;⏰ ${b.time}</div>
+                <div class="booking-status">${statusIcon} Status: <strong>${b.status || "pending"}</strong></div>
               </div>
-            </div>
-          `;
+              <div>${zoomBtn}</div>
+            </div>`;
         });
-
-      } catch (err) {
-        document.getElementById("myBookingsList").innerHTML =
-          `<div class="plans-empty" style="color:#dc3545;">❌ Failed to load bookings.</div>`;
+      } catch {
+        document.getElementById("myBookingsList").innerHTML = `<div class="empty-state"><i class="bi bi-exclamation-circle" style="color:#dc2626;"></i><p style="color:#dc2626;">Failed to load bookings.</p></div>`;
       }
     }
 
-    // ══════════════════════════════
-    // NOTIFICATIONS
-    // ══════════════════════════════
+    // ── NOTIFICATIONS ──
     let notifData = [];
-
     async function loadNotifications() {
       try {
-        const res = await fetch(`http://localhost:5000/api/notifications/${currentUserId}`);
-        notifData = await res.json();
-
+        const res  = await fetch(`http://localhost:5000/api/notifications/${uid}`);
+        notifData  = await res.json();
         const unread = notifData.filter(n => !n.read).length;
         const badge  = document.getElementById("notifBadge");
-
-        if (unread > 0) {
-          badge.style.display = "flex";
-          badge.textContent   = unread > 9 ? "9+" : unread;
-        } else {
-          badge.style.display = "none";
-        }
-
+        badge.style.display = unread > 0 ? "flex" : "none";
+        if (unread > 0) badge.textContent = unread > 9 ? "9+" : unread;
         const list = document.getElementById("notifList");
         list.innerHTML = "";
-
         if (notifData.length === 0) {
-          list.innerHTML = `<div class="notif-empty">🔔 No notifications yet</div>`;
+          list.innerHTML = `<div class="notif-empty">No notifications yet</div>`;
           return;
         }
-
         notifData.forEach(n => {
-          const icon = n.type === "success" ? "✅"
-                     : n.type === "danger"  ? "❌" : "🔔";
+          const icon = n.type === "success" ? "✅" : n.type === "danger" ? "❌" : "🔔";
           const time = new Date(n.createdAt).toLocaleString("en-GB");
-
-          list.innerHTML += `
-            <div class="notif-item ${n.read ? "" : "unread"}"
-                 onclick="markRead('${n._id}', this)">
-              <div>${icon} ${n.message}</div>
-              <div class="notif-time">${time}</div>
-            </div>
-          `;
+          list.innerHTML += `<div class="notif-item ${n.read ? "" : "unread"}" onclick="markRead('${n._id}',this)">
+            <div>${icon} ${n.message}</div>
+            <div class="notif-time">${time}</div>
+          </div>`;
         });
-
-      } catch (err) {
-        console.error("Notifications error:", err);
-      }
+      } catch (err) { console.error(err); }
     }
 
-    function toggleNotifDropdown(e) {
+    function toggleNotif(e) {
       e.stopPropagation();
       document.getElementById("notifDropdown").classList.toggle("open");
     }
-
-    document.addEventListener("click", () => {
-      document.getElementById("notifDropdown").classList.remove("open");
-    });
+    document.addEventListener("click", () => document.getElementById("notifDropdown").classList.remove("open"));
 
     async function markRead(id, el) {
       await fetch(`http://localhost:5000/api/notifications/${id}/read`, { method: "PUT" });
       el.classList.remove("unread");
       loadNotifications();
     }
-
     async function markAllRead() {
-      const unread = notifData.filter(n => !n.read);
-      await Promise.all(
-        unread.map(n =>
-          fetch(`http://localhost:5000/api/notifications/${n._id}/read`, { method: "PUT" })
-        )
-      );
+      await Promise.all(notifData.filter(n => !n.read).map(n =>
+        fetch(`http://localhost:5000/api/notifications/${n._id}/read`, { method: "PUT" })
+      ));
       showToast("All notifications marked as read");
       loadNotifications();
     }
 
-    // ══════════════════════════════
-    // INIT
-    // ══════════════════════════════
+    // ── CHAT ──
+    function goToChat() {
+      const user = JSON.parse(localStorage.getItem("user"));
+      fetch(`http://localhost:5000/api/bookings/user/${user._id}`)
+        .then(r => r.json())
+        .then(bookings => {
+          const accepted = bookings.find(b => b.status === "accepted");
+          if (accepted) {
+            window.location.href = `Chatt.html?partnerId=${accepted.nutritionistId}&partnerName=${encodeURIComponent(accepted.nutritionistName)}`;
+          } else {
+            window.location.href = "Chatt.html";
+          }
+        })
+        .catch(() => { window.location.href = "Chatt.html"; });
+    }
+
+    // ── BOOT ──
     loadDietPlans();
     loadMyBookings();
     loadNotifications();
-
-    // تحديث الاشعارات كل دقيقة
     setInterval(loadNotifications, 60000);
-
   </script>
 </body>
 </html>
